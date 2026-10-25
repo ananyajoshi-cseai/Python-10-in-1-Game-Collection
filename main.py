@@ -1,7 +1,7 @@
 import sys
 import os
 
-# Import modules from the games folder.
+# Import modules from the games folder
 from games import (
     blackjack,
     dice_rolling,
@@ -18,7 +18,8 @@ from games import (
 def clear_screen():
     # Clears the console screen for a cleaner look!
     os.system('cls' if os.name == 'nt' else 'clear')
-
+    
+# Printing menu
 def main_menu():
     while True:
         clear_screen()
