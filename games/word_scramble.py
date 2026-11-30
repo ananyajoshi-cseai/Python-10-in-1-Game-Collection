@@ -9,7 +9,7 @@ def play():
     print("📜 Welcome to Word Scramble!")
     print("Unscramble the letters to form the correct word.")
 
-    # A list of words the game can choose from
+    # A list of words the game can choose from!
     word_list = [
         "python",
         "college",
