@@ -11,10 +11,8 @@ from typing import Annotated
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from starlette.staticfiles import StaticFiles
 
 BASE_DIR = Path(__file__).resolve().parent
-FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql://" + DATABASE_URL.removeprefix("postgres://")
@@ -136,8 +134,3 @@ def submit_score(payload: ScoreCreate) -> dict[str, object]:
     return dict(row)
 
 
-# Keep the frontend mount after every API route so `/api/*` stays in FastAPI.
-# Vercel promotes mounted assets to its CDN; locally this is inactive until the
-# frontend has been built.
-if FRONTEND_DIST.is_dir():
-    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")

@@ -48,7 +48,7 @@ Nicknames stay in the browser and no account is required. Scores are submitted b
 
 ## Deploy on Vercel
 
-Use the **Deploy with Vercel** button above to import this public GitHub repository into your Vercel account. Vercel builds the React app and serves it together with the FastAPI API from the same project, so the browser can call `/api/*` without a separate API URL.
+Use the **Deploy with Vercel** button above to import this public GitHub repository into your Vercel account. The root `vercel.json` groups the Vite frontend and FastAPI backend as Vercel Services in one project. Vercel routes `/api/*` to FastAPI and the remaining public paths to the frontend, so the browser can call the API on the same origin.
 
 For a durable leaderboard, connect a PostgreSQL database to the Vercel project and set its connection string as the `DATABASE_URL` environment variable for Production and Preview. The app also accepts `POSTGRES_URL`. Without either variable, Vercel uses temporary SQLite storage, which can reset when a serverless instance is replaced. Local development uses `api/arcade.db` by default.
 
