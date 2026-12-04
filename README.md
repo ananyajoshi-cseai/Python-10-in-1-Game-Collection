@@ -3,6 +3,9 @@
   <h1>Pixel Pop Arcade</h1>
   <p><strong>Fifteen colorful mini-games. One browser arcade.</strong></p>
   <p>
+    <a href="https://python-10-in-1-game-collection.vercel.app/"><img alt="Play the live demo" src="https://img.shields.io/badge/Play-Live%20Demo-7c3aed?style=for-the-badge&logo=vercel&logoColor=white" /></a>
+  </p>
+  <p>
     <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fananyajoshi-cseai%2FPython-10-in-1-Game-Collection"><img alt="Deploy with Vercel" src="https://vercel.com/button" /></a>
   </p>
   <p>
