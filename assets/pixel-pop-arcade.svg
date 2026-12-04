@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+  <title id="title">Pixel Pop Arcade game controller icon</title>
+  <rect x="8" y="8" width="104" height="104" rx="28" fill="#19143d"/>
+  <path d="M37 36h46a18 18 0 0 1 17.6 14.3l6 29.2a12 12 0 0 1-20.2 11l-13-12.5H46.6L33.6 90a12 12 0 0 1-20.2-11l6-29.2A18 18 0 0 1 37 36Z" fill="#fff"/>
+  <path d="M35 57v18M26 66h18" stroke="#19143d" stroke-linecap="round" stroke-width="7"/>
+  <circle cx="78" cy="59" r="5" fill="#fb5ba7"/>
+  <circle cx="91" cy="71" r="5" fill="#38d7c5"/>
+  <path d="M34 24h52" stroke="#ffd45f" stroke-linecap="round" stroke-width="7"/>
+  <circle cx="29" cy="28" r="5" fill="#fb5ba7"/>
+  <circle cx="91" cy="28" r="5" fill="#38d7c5"/>
+</svg>

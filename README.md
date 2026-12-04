@@ -1,6 +1,23 @@
-# Pixel Pop Arcade
+<div align="center">
+  <img src="assets/pixel-pop-arcade.svg" width="96" height="96" alt="Pixel Pop Arcade controller icon" />
+  <h1>Pixel Pop Arcade</h1>
+  <p><strong>Fifteen colorful mini-games. One browser arcade.</strong></p>
+  <p>
+    <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fananyajoshi-cseai%2FPython-10-in-1-Game-Collection"><img alt="Deploy with Vercel" src="https://vercel.com/button" /></a>
+  </p>
+  <p>
+    <img alt="15 games" src="https://img.shields.io/badge/games-15-ec4899?style=for-the-badge&logo=applearcade&logoColor=white" />
+    <img alt="React and TypeScript" src="https://img.shields.io/badge/React-TypeScript-3178c6?style=for-the-badge&logo=react&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+  </p>
+  <p>
+    <a href="https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ananyajoshi-cseai/Python-10-in-1-Game-Collection?style=flat-square&logo=github" /></a>
+    <a href="https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/ananyajoshi-cseai/Python-10-in-1-Game-Collection?style=flat-square&logo=github" /></a>
+    <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/ananyajoshi-cseai/Python-10-in-1-Game-Collection?style=flat-square" /></a>
+  </p>
+</div>
 
-A colorful browser arcade built as the next version of the original Python 10-in-1 Game Collection. The command-line games in `games/` and `main.py` are still included. The browser edition now brings those ten games into a full-stack arcade and adds five more, for **15 playable games**.
+Pixel Pop Arcade is the browser edition of my original Python 10-in-1 Game Collection. It keeps the command-line games in `games/` and `main.py`, and adds a colorful full-stack arcade with **15 playable games**.
 
 ## Games
 
@@ -20,9 +37,20 @@ A colorful browser arcade built as the next version of the original Python 10-in
 14. Word Scramble
 15. Connect Four
 
-The arcade uses a React + TypeScript frontend, a FastAPI REST API, and SQLite for local score storage. The hosted demo runs its API and persistent score table on the same origin. Nicknames stay in the browser; no account is required. Scores are client-submitted and aren’t verified against an authenticated player.
+## Stack
 
-**Live demo:** [Pixel Pop Arcade](https://pixel-pop-arcade.jocundtulip1024.chatgpt.site/) (ChatGPT sign-in required).
+- **Frontend:** React, TypeScript, Vite
+- **Backend:** FastAPI
+- **Scores:** SQLite for local development; PostgreSQL through `DATABASE_URL` for durable hosted leaderboards
+- **Hosting:** Vercel-ready, with the frontend and API served from one origin
+
+Nicknames stay in the browser and no account is required. Scores are submitted by the client and are not verified against an authenticated player.
+
+## Deploy on Vercel
+
+Use the **Deploy with Vercel** button above to import this public GitHub repository into your Vercel account. Vercel builds the React app and serves it together with the FastAPI API from the same project, so the browser can call `/api/*` without a separate API URL.
+
+For a durable leaderboard, connect a PostgreSQL database to the Vercel project and set its connection string as the `DATABASE_URL` environment variable for Production and Preview. The app also accepts `POSTGRES_URL`. Without either variable, Vercel uses temporary SQLite storage, which can reset when a serverless instance is replaced. Local development uses `api/arcade.db` by default.
 
 ## Run locally
 
@@ -59,7 +87,7 @@ Open the Vite URL printed in the terminal (usually `http://localhost:5173`). Dev
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/health` | Check whether the API is running |
+| `GET` | `/api/health` | Check whether the API is running and which storage backend it uses |
 | `GET` | `/api/games` | Read the 15-game catalog |
 | `GET` | `/api/leaderboard?limit=25` | Read the overall high scores |
 | `GET` | `/api/leaderboard?game_id=memory-match` | Read scores for one game |

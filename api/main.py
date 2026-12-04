@@ -11,9 +11,17 @@ from typing import Annotated
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from starlette.staticfiles import StaticFiles
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_PATH = Path(os.getenv("DATABASE_PATH", str(BASE_DIR / "arcade.db")))
+FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
+DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL.removeprefix("postgres://")
+DATABASE_PATH = Path(os.getenv(
+    "DATABASE_PATH",
+    "/tmp/arcade.db" if os.getenv("VERCEL") else str(BASE_DIR / "arcade.db"),
+))
 GAMES = [
     {"id": "tic-tac-toe", "name": "Tic-Tac-Toe", "category": "Strategy", "description": "Outsmart the computer and claim three in a row.", "icon": "grid-3x3", "color": "mint", "players": "1 player", "duration": "2–4 min"},
     {"id": "memory-match", "name": "Memory Match", "category": "Puzzle", "description": "Flip the cards, find every pair, beat your best moves.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2–5 min"},
@@ -35,6 +43,11 @@ GAME_IDS = {game["id"] for game in GAMES}
 
 
 def connect() -> sqlite3.Connection:
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row)  # type: ignore[return-value]
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DATABASE_PATH, timeout=10)
     db.row_factory = sqlite3.Row
@@ -43,8 +56,9 @@ def connect() -> sqlite3.Connection:
 
 def initialize_database() -> None:
     with connect() as db:
-        db.execute("""CREATE TABLE IF NOT EXISTS scores (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+        primary_key = "BIGSERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        db.execute(f"""CREATE TABLE IF NOT EXISTS scores (
+            id {primary_key},
             player_name TEXT NOT NULL,
             game_id TEXT NOT NULL,
             score INTEGER NOT NULL CHECK(score >= 0),
@@ -63,7 +77,6 @@ app = FastAPI(title="Pixel Pop Arcade API", version="1.0.0", lifespan=lifespan)
 origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
-
 class ScoreCreate(BaseModel):
     player_name: Annotated[str, Field(min_length=1, max_length=20, strip_whitespace=True)]
     game_id: str
@@ -72,7 +85,7 @@ class ScoreCreate(BaseModel):
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "storage": "postgres" if DATABASE_URL else "sqlite"}
 
 
 @app.get("/api/games")
@@ -84,12 +97,13 @@ def list_games() -> list[dict[str, str]]:
 def leaderboard(game_id: str | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 10) -> list[dict[str, object]]:
     if game_id is not None and game_id not in GAME_IDS:
         raise HTTPException(status_code=404, detail="Game not found")
+    placeholder = "%s" if DATABASE_URL else "?"
     sql = "SELECT player_name, game_id, score, created_at FROM scores"
     values: tuple[object, ...] = ()
     if game_id:
-        sql += " WHERE game_id = ?"
+        sql += f" WHERE game_id = {placeholder}"
         values = (game_id,)
-    sql += " ORDER BY score DESC, created_at ASC LIMIT ?"
+    sql += f" ORDER BY score DESC, created_at ASC LIMIT {placeholder}"
     values += (limit,)
     with connect() as db:
         rows = db.execute(sql, values).fetchall()
@@ -105,9 +119,25 @@ def submit_score(payload: ScoreCreate) -> dict[str, object]:
         raise HTTPException(status_code=422, detail="Player name cannot be blank")
     created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with connect() as db:
-        cursor = db.execute(
-            "INSERT INTO scores(player_name, game_id, score, created_at) VALUES (?, ?, ?, ?)",
-            (name, payload.game_id, payload.score, created_at),
-        )
-        row = db.execute("SELECT player_name, game_id, score, created_at FROM scores WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        placeholder = "%s" if DATABASE_URL else "?"
+        insert_sql = f"INSERT INTO scores(player_name, game_id, score, created_at) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder})"
+        values = (name, payload.game_id, payload.score, created_at)
+        if DATABASE_URL:
+            row = db.execute(
+                insert_sql + " RETURNING player_name, game_id, score, created_at",
+                values,
+            ).fetchone()
+        else:
+            cursor = db.execute(insert_sql, values)
+            row = db.execute(
+                f"SELECT player_name, game_id, score, created_at FROM scores WHERE id = {placeholder}",
+                (cursor.lastrowid,),
+            ).fetchone()
     return dict(row)
+
+
+# Keep the frontend mount after every API route so `/api/*` stays in FastAPI.
+# Vercel promotes mounted assets to its CDN; locally this is inactive until the
+# frontend has been built.
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
