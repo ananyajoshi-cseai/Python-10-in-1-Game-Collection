@@ -71,7 +71,12 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Pixel Pop Arcade API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="Pixel Pop Arcade API",
+    version="1.0.0",
+    lifespan=lifespan,
+    telemetry={"logs": False},
+)
 origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
