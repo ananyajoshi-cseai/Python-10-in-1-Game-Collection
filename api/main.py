@@ -19,6 +19,17 @@ GAMES = [
     {"id": "memory-match", "name": "Memory Match", "category": "Puzzle", "description": "Flip the cards, find every pair, beat your best moves.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2–5 min"},
     {"id": "quick-math", "name": "Quick Math", "category": "Brain", "description": "Solve ten speedy sums before the clock runs out.", "icon": "zap", "color": "yellow", "players": "1 player", "duration": "1–2 min"},
     {"id": "reaction-tap", "name": "Reaction Tap", "category": "Reflex", "description": "Wait for the signal, then tap as fast as you can.", "icon": "mouse-pointer-2", "color": "blue", "players": "1 player", "duration": "1 min"},
+    {"id": "blackjack", "name": "Blackjack", "category": "Cards", "description": "Get closer to 21 than the dealer without going over.", "icon": "brain", "color": "mint", "players": "1 player", "duration": "2–5 min"},
+    {"id": "dice-rolling", "name": "Dice Rolling Simulator", "category": "Luck", "description": "Pick your dice and roll for a high total.", "icon": "zap", "color": "yellow", "players": "1 player", "duration": "1 min"},
+    {"id": "mad-libs", "name": "Mad Libs", "category": "Creative", "description": "Fill in a few words and make a wonderfully weird story.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2 min"},
+    {"id": "magic-8-ball", "name": "Magic 8-Ball", "category": "Luck", "description": "Ask a yes-or-no question and get a mysterious answer.", "icon": "zap", "color": "blue", "players": "1 player", "duration": "1 min"},
+    {"id": "password-generator", "name": "Password Generator", "category": "Tools", "description": "Make a strong random password right in your browser.", "icon": "brain", "color": "mint", "players": "1 player", "duration": "1 min"},
+    {"id": "pet-simulator", "name": "Pet Simulator", "category": "Cozy", "description": "Feed, play with, and tuck in your tiny virtual pet.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2 min"},
+    {"id": "quiz", "name": "Quick Quiz", "category": "Brain", "description": "Answer five bite-sized trivia questions.", "icon": "zap", "color": "yellow", "players": "1 player", "duration": "2 min"},
+    {"id": "random-number", "name": "Number Guesser", "category": "Puzzle", "description": "Find the secret number in seven guesses or fewer.", "icon": "grid-3x3", "color": "blue", "players": "1 player", "duration": "1–2 min"},
+    {"id": "rock-paper-scissors", "name": "Rock Paper Scissors", "category": "Arcade", "description": "Challenge the arcade bot in a first-to-three match.", "icon": "mouse-pointer-2", "color": "pink", "players": "1 player", "duration": "1–2 min"},
+    {"id": "word-scramble", "name": "Word Scramble", "category": "Puzzle", "description": "Untangle a scrambled word before your tries run out.", "icon": "brain", "color": "mint", "players": "1 player", "duration": "1–2 min"},
+    {"id": "connect-four", "name": "Connect Four", "category": "Strategy", "description": "Drop tokens and connect four before the arcade bot does.", "icon": "grid-3x3", "color": "yellow", "players": "1 player", "duration": "2–4 min"},
 ]
 GAME_IDS = {game["id"] for game in GAMES}
 
