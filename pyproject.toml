@@ -1,0 +1,5 @@
+[tool.vercel]
+entrypoint = "api.main:app"
+
+[tool.vercel.scripts]
+build = "npm --prefix frontend ci && npm --prefix frontend run build"
