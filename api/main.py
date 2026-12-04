@@ -1,0 +1,102 @@
+"""Small REST API for Pixel Pop Arcade scores."""
+from __future__ import annotations
+
+import os
+import sqlite3
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_PATH = Path(os.getenv("DATABASE_PATH", str(BASE_DIR / "arcade.db")))
+GAMES = [
+    {"id": "tic-tac-toe", "name": "Tic-Tac-Toe", "category": "Strategy", "description": "Outsmart the computer and claim three in a row.", "icon": "grid-3x3", "color": "mint", "players": "1 player", "duration": "2–4 min"},
+    {"id": "memory-match", "name": "Memory Match", "category": "Puzzle", "description": "Flip the cards, find every pair, beat your best moves.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2–5 min"},
+    {"id": "quick-math", "name": "Quick Math", "category": "Brain", "description": "Solve ten speedy sums before the clock runs out.", "icon": "zap", "color": "yellow", "players": "1 player", "duration": "1–2 min"},
+    {"id": "reaction-tap", "name": "Reaction Tap", "category": "Reflex", "description": "Wait for the signal, then tap as fast as you can.", "icon": "mouse-pointer-2", "color": "blue", "players": "1 player", "duration": "1 min"},
+]
+GAME_IDS = {game["id"] for game in GAMES}
+
+
+def connect() -> sqlite3.Connection:
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(DATABASE_PATH, timeout=10)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def initialize_database() -> None:
+    with connect() as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS scores (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_name TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            score INTEGER NOT NULL CHECK(score >= 0),
+            created_at TEXT NOT NULL
+        )""")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_scores_game_score ON scores(game_id, score DESC)")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_database()
+    yield
+
+
+app = FastAPI(title="Pixel Pop Arcade API", version="1.0.0", lifespan=lifespan)
+origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+
+class ScoreCreate(BaseModel):
+    player_name: Annotated[str, Field(min_length=1, max_length=20, strip_whitespace=True)]
+    game_id: str
+    score: Annotated[int, Field(ge=0, le=100_000)]
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/games")
+def list_games() -> list[dict[str, str]]:
+    return GAMES
+
+
+@app.get("/api/leaderboard")
+def leaderboard(game_id: str | None = None, limit: Annotated[int, Query(ge=1, le=100)] = 10) -> list[dict[str, object]]:
+    if game_id is not None and game_id not in GAME_IDS:
+        raise HTTPException(status_code=404, detail="Game not found")
+    sql = "SELECT player_name, game_id, score, created_at FROM scores"
+    values: tuple[object, ...] = ()
+    if game_id:
+        sql += " WHERE game_id = ?"
+        values = (game_id,)
+    sql += " ORDER BY score DESC, created_at ASC LIMIT ?"
+    values += (limit,)
+    with connect() as db:
+        rows = db.execute(sql, values).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/scores", status_code=201)
+def submit_score(payload: ScoreCreate) -> dict[str, object]:
+    if payload.game_id not in GAME_IDS:
+        raise HTTPException(status_code=404, detail="Game not found")
+    name = " ".join(payload.player_name.split())
+    if not name:
+        raise HTTPException(status_code=422, detail="Player name cannot be blank")
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with connect() as db:
+        cursor = db.execute(
+            "INSERT INTO scores(player_name, game_id, score, created_at) VALUES (?, ?, ?, ?)",
+            (name, payload.game_id, payload.score, created_at),
+        )
+        row = db.execute("SELECT player_name, game_id, score, created_at FROM scores WHERE id = ?", (cursor.lastrowid,)).fetchone()
+    return dict(row)

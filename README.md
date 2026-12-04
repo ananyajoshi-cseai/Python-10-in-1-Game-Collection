@@ -1,75 +1,70 @@
-# Python 10-in-1 Game Collection 
+# Pixel Pop Arcade
 
-It is a modular collection of 10 interactive command-line games built with Python! This project demonstrates modular programming, file handling, and Python logic implementation by organizing multiple distinct game scripts into a single, cohesive package controlled by a central menu system.
+A colorful, full-stack next step for the original Python 10-in-1 game collection. The original command-line games stay in `games/` and can still be launched with `python main.py`. The new browser arcade adds four games, a REST API, and a persistent local leaderboard.
 
----
+## What’s in V1
 
-## 🛠️ Live Demo
+- **Tic-Tac-Toe** — play X against a lightweight computer opponent.
+- **Memory Match** — flip cards and find eight pairs.
+- **Quick Math** — solve ten arithmetic questions against a 30-second clock.
+- **Reaction Tap** — measure your response time.
+- **Guest profiles** — choose a nickname stored in your browser.
+- **Scores and leaderboard** — FastAPI endpoints store scores in SQLite; the overall leaderboard is shared by all four games.
+- Responsive React + TypeScript frontend with a bright, arcade-style interface.
 
-![games_demo](https://github.com/user-attachments/assets/dfbe417b-3175-4190-b52a-b05eff1ba715)
+There is no account system in this first version. Scores are submitted by the browser and are not verified against an authenticated player.
 
-## 📂 Project Structure
+## Run locally
 
-Unlike simple script dumps, this project is organized as a Python package:
+You’ll need Python 3.10+ and Node.js 20+.
 
-```text
-Python-10-in-1-Game-Collection/
-├── games/                  # Package containing all game modules
-│   ├── __init__.py         
-│   ├── blackjack.py
-│   ├── pet.py
-│   └── ... (8 other games!)
-├── main.py                 # Central entry point
-├── Report/
-│   └── Report_file_ananya-joshi.pdf
-└── README.md
+### 1. Start the API
+
+In a terminal from the repository root:
+
+```bash
+cd api
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
 ```
 
-## 🕹️ Included Games
+The API is available at `http://127.0.0.1:8000`. Its interactive docs are at `http://127.0.0.1:8000/docs`. SQLite creates `api/arcade.db` automatically the first time the app starts.
 
-1. **Blackjack**: A classic card game against a computerized dealer.
-2. **Dice Rolling Simulator**: Simulates rolling various types of dice with different faces.
-3. **Mad Libs Generator**: A word game where you fill in the blanks to create a funny story.
-4. **Magic 8-Ball**: Ask a question and receive a fortune.
-5. **Password Generator**: Generates secure passwords based on user preferences.
-6. **Pet**: A virtual pet game where you feed and play with your pet.
-7. **Quiz**: A fun compatibility or trivia challenge.
-8. **Random Number Guesser**: Try to guess the number the computer is thinking of.
-9. **Rock Paper Scissors**: The classic hand game against the CPU.
-10. **Word Scramble**: Unscramble the jumbled words before time runs out.
+### 2. Start the web app
 
-## 🚀 How to Run
+In a second terminal from the repository root:
 
-You do not need to run individual files. The `main.py` file acts as a central hub.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection.git](https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection.git)
-   ```
+Open the Vite URL printed in the terminal (usually `http://localhost:5173`). The frontend defaults to the local API URL above. To point it elsewhere, copy `frontend/.env.example` to `frontend/.env` and change `VITE_API_URL`.
 
-2. **Navigate to the project directory:**
-   ```bash
-   cd Python-10-in-1-Game-Collection
-   ```
+## API
 
-3. **Run the main program:**
-   ```bash
-   python main.py
-   ```
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Check that the API is running |
+| `GET` | `/api/games` | Read the game catalog |
+| `GET` | `/api/leaderboard?limit=25` | Read the overall top scores |
+| `GET` | `/api/leaderboard?game_id=memory-match` | Read scores for one game |
+| `POST` | `/api/scores` | Save a score (`player_name`, `game_id`, `score`) |
 
-## 🛠️ Requirements
+## Deploy after review
 
-* Python 3.x
-* No external libraries required (uses standard Python libraries like `random`, `os`, `sys`, `time`)
+The API and frontend are separate services. For a first hosted setup, deploy the `api/` folder as a Python web service with start command `uvicorn main:app --host 0.0.0.0 --port $PORT`. Set `CORS_ORIGINS` to the deployed frontend origin and set `DATABASE_PATH` to a writable persistent disk location so scores survive service restarts. Deploy `frontend/` as a static Vite site with build command `npm run build`, output directory `dist`, and `VITE_API_URL` set to the API's public URL. Keep secrets and local database files out of Git.
 
-## 👩‍💻 About the Developer
+No production deployment is included in this pull request. Review and merge first, then configure hosting and verify persistence and CORS in the target providers.
 
-I am **Ananya Joshi**, a B.Tech student in **Computer Science and Artificial Intelligence** at **Indira Gandhi Delhi Technical University for Women (IGDTUW)**.
+## Original CLI collection
 
-* **LinkedIn:** [ananya-joshi-cseai](https://www.linkedin.com/in/ananya-joshi-cseai/)
-* **GitHub:** [@ananyajoshi-cseai](https://github.com/ananyajoshi-cseai)
-* **Other Projects:** [After-Feel](https://github.com/ananyajoshi-cseai/after-feel) (AI Poetry Portfolio) and [CareerFlow AI](https://github.com/ananyajoshi-cseai/CareerFlow-AI)
+```bash
+python main.py
+```
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
+The ten original Python games remain available from the terminal menu.
