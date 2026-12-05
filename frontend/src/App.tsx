@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleHelp, Clock3, Crown, Gamepad2, Heart, LoaderCircle, Search, Sparkles, Star, Sun, Moon, Trophy, UserRound, Zap, Flame, Coins, CalendarDays, BarChart3, Award, Volume2, VolumeX, Settings as SettingsIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleHelp, Clock3, Crown, Gamepad2, Heart, LoaderCircle, RefreshCw, Search, Sparkles, Star, Sun, Moon, Trophy, UserRound, Zap, Flame, Coins, CalendarDays, BarChart3, Award, Volume2, VolumeX, Settings as SettingsIcon } from 'lucide-react'
 import { addFavorite, equipCosmetic, getAchievements, getBonusTools, getChallenges, getGames, getProfile, getScores, getShop, postScore, purchaseCosmetic, removeFavorite, startSession, updateProfile, type Achievement, type Challenge, type Cosmetic, type Game, type PlayerProfile, type Score } from './api'
 import type { GameResult } from './games/newGames'
-import { GameCard, GameRenderer } from './games/legacyGames'
-import { playButtonTone, playGameTune, playOutcomeTune } from './audio'
+import { GameCard } from './games/legacyGames'
+import { getSoundSettings, playButtonTone, playGameActionTone, playGameTune, playOutcomeTune, setSoundSettings, startGameMusic, stopGameMusic, unlockAudio, type SoundSettings } from './audio'
+import PoppyCompanion from './PoppyCompanion'
+import GameRoom from './GameRoom'
+import { BONUS_TOOLS as LOCAL_BONUS_TOOLS, GAMES as LOCAL_GAMES } from './games/catalog'
 
 type Screen = 'games' | 'leaderboard' | 'play' | 'dashboard' | 'challenges' | 'achievements' | 'shop' | 'settings'
+type ResultDetails = GameResult & { gameId: string; gameName: string; previousBest: number; saved: boolean; rewards?: { xp: number; coins: number; achievements: { name: string }[]; challenges: { name: string }[] } }
 const GUEST_KEY = 'pixel-pop-guest-id'
 function getGuestId() {
   let id = localStorage.getItem(GUEST_KEY)
@@ -48,10 +52,14 @@ function App() {
   const [leaderboardGame, setLeaderboardGame] = useState('tic-tac-toe')
   const [leaderboardSeason, setLeaderboardSeason] = useState<'current'|'all-time'>('all-time')
   const [theme, setTheme] = useState<'dark'|'light'>(() => localStorage.getItem('pixel-pop-theme') === 'light' ? 'light' : 'dark')
-  const [soundOn,setSoundOn]=useState(()=>localStorage.getItem('pixel-pop-sound')!=='off')
+  const [motionLevel,setMotionLevel]=useState<'full'|'calm'>(()=>localStorage.getItem('pixel-pop-motion')==='calm'?'calm':'full')
+  const [soundSettings,setSoundSettingsState]=useState<SoundSettings>(getSoundSettings)
+  const soundOn = soundSettings.effectsEnabled || soundSettings.musicEnabled
   const [celebration,setCelebration]=useState(false)
   const [lastOutcome,setLastOutcome]=useState<'win'|'loss'|'complete'>('complete')
+  const [resultDetails,setResultDetails]=useState<ResultDetails|null>(null)
   const sessionRef = useRef<{ id: string; player: string } | null>(null)
+  const sessionGenerationRef = useRef(0)
   const savingRef = useRef(false)
   const routeRestored = useRef(false)
 
@@ -64,25 +72,33 @@ function App() {
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
-      const [gameData, bonusData, scoreData, achievementData, shopData] = await Promise.all([getGames(), getBonusTools(), getScores(leaderboardGame,leaderboardSeason), getAchievements(), getShop()])
-      setGames(gameData); setBonusTools(bonusData); setScores(scoreData); setAchievements(achievementData); setShopItems(shopData); setApiError('')
+      const [gameResult,bonusResult,scoreResult,achievementResult,shopResult] = await Promise.allSettled([getGames(),getBonusTools(),getScores(leaderboardGame,leaderboardSeason),getAchievements(),getShop()])
+      const gameData=gameResult.status==='fulfilled'?gameResult.value:LOCAL_GAMES
+      setGames(gameData);setBonusTools(bonusResult.status==='fulfilled'?bonusResult.value:LOCAL_BONUS_TOOLS);setScores(scoreResult.status==='fulfilled'?scoreResult.value:[]);setAchievements(achievementResult.status==='fulfilled'?achievementResult.value:[]);setShopItems(shopResult.status==='fulfilled'?shopResult.value:[])
+      setApiError(gameResult.status==='rejected'?'The server is offline. The local game catalog is available for casual play; scores and rewards need a connection.':'')
       void refreshProfile()
-    } catch (error) { setApiError(error instanceof Error ? error.message : 'Could not reach the arcade API.') }
+    } catch (error) { setApiError(error instanceof Error ? error.message : 'Could not load the arcade catalog.') }
     finally { setLoading(false) }
   }, [leaderboardGame, leaderboardSeason, refreshProfile])
   useEffect(() => { void refresh() }, [refresh])
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('pixel-pop-theme', theme) }, [theme])
+  useEffect(() => { document.documentElement.dataset.motion = motionLevel; localStorage.setItem('pixel-pop-motion',motionLevel) }, [motionLevel])
   useEffect(() => { document.documentElement.dataset.arcadeTheme = profile?.equipped_cosmetic_id || '' }, [profile?.equipped_cosmetic_id])
   useEffect(() => {
-    localStorage.setItem('pixel-pop-sound', soundOn ? 'on' : 'off')
-    if (!soundOn) return
+    const unlock = () => unlockAudio()
+    if (soundSettings.musicEnabled) {
+      document.addEventListener('pointerdown', unlock, { once: true })
+      document.addEventListener('keydown', unlock, { once: true })
+    }
     const playClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element) || !event.target.closest('button')) return
-      playButtonTone()
+      if (activeGame) playGameActionTone(activeGame.id)
+      else playButtonTone()
     }
-    document.addEventListener('click', playClick)
-    return () => document.removeEventListener('click', playClick)
-  }, [soundOn])
+    if (soundSettings.effectsEnabled) document.addEventListener('click', playClick)
+    return () => { document.removeEventListener('pointerdown', unlock); document.removeEventListener('keydown', unlock); document.removeEventListener('click', playClick) }
+  }, [activeGame?.id, soundSettings.effectsEnabled, soundSettings.musicEnabled])
+  const updateSound = (next: SoundSettings) => { setSoundSettings(next); setSoundSettingsState(next) }
   useEffect(() => {
     if (!celebration) return
     const timer = window.setTimeout(() => setCelebration(false), 3200)
@@ -95,7 +111,7 @@ function App() {
       const tool = window.location.pathname.match(/^\/tools\/([^/]+)$/)
       const target = (match && games.find(game => game.id === match[1])) || (tool && bonusTools.find(game => game.id === tool[1]))
       if (target) void play(target, false)
-      else { setScreen(screenFromPath()); setActiveGame(null); sessionRef.current = null }
+      else { sessionGenerationRef.current++; stopGameMusic(); setScreen(screenFromPath()); setActiveGame(null); sessionRef.current = null }
     }
     window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop)
   }, [games,bonusTools])
@@ -109,47 +125,67 @@ function App() {
 
   const navigate = (next: Screen, game?: Game | null) => {
     const path = next === 'games' ? '/' : next === 'dashboard' ? '/profile' : next === 'play' && game ? game.id==='password-generator'?`/tools/${game.id}`:`/games/${game.id}` : `/${next}`
+    sessionGenerationRef.current++
+    if (next !== 'play') stopGameMusic()
     if (window.location.pathname !== path) window.history.pushState({}, '', path)
-    setScreen(next); setActiveGame(next === 'play' ? game || null : null); sessionRef.current = null; setNotice('')
+    setScreen(next); setActiveGame(next === 'play' ? game || null : null); sessionRef.current = null; setNotice(''); setResultDetails(null)
   }
   const saveScore = useCallback(async (result: GameResult) => {
     if (!activeGame || savingRef.current) return
     const outcome = result.outcome || 'complete'
+    const previousBest = profile?.games_played.find(stat => stat.game_id === activeGame.id)?.best_score || 0
     setLastOutcome(outcome)
-    if (soundOn) playOutcomeTune(outcome)
+    if (soundSettings.effectsEnabled) playOutcomeTune(outcome)
+    stopGameMusic()
     if (outcome === 'win') setCelebration(true)
+    setResultDetails({ ...result, outcome, gameId: activeGame.id, gameName: activeGame.name, previousBest, saved: false })
     const session = sessionRef.current
-    if (!session) { setNotice('This guest session could not be verified. Return to the library and open the game again.'); return }
+    if (!session) { setNotice('Offline round complete. Your score and rewards were not saved. Reconnect to continue your arcade progress.'); return }
+    const sessionGeneration = sessionGenerationRef.current
+    const finishedGame = activeGame
     savingRef.current = true; setSaving(true); setNotice('')
     try {
-      const receipt = await postScore({ player_name: session.player, game_id: activeGame.id, score: Math.max(0, Math.min(100000, Math.round(result.score))), session_id: session.id })
-      sessionRef.current = null
+      const receipt = await postScore({ player_name: session.player, game_id: finishedGame.id, score: Math.max(0, Math.min(100000, Math.round(result.score))), session_id: session.id })
+      if (sessionRef.current?.id === session.id) sessionRef.current = null
       const rewards = (receipt as Score & { rewards?: { xp: number; coins: number; achievements: { name: string }[]; challenges: { name: string }[] } }).rewards
+      if(sessionGenerationRef.current===sessionGeneration)setResultDetails(current => current ? { ...current, saved: true, rewards } : current)
       const bonus = rewards ? ` · +${rewards.xp} XP · +${rewards.coins} PopCoins` : ''
       const unlock = rewards?.achievements?.[0]?.name ? ` · Achievement: ${rewards.achievements[0].name}` : ''
-      setNotice(`${result.message} Saved${bonus}${unlock}.`)
+      if (sessionGenerationRef.current === sessionGeneration) setNotice(`${result.message} Saved${bonus}${unlock}.`)
       const [nextScores] = await Promise.all([getScores(leaderboardGame), refreshProfile()]); setScores(nextScores)
-      try { const nextSession = await startSession({ player_name: session.player, game_id: activeGame.id, guest_id: guestId }); sessionRef.current = { id: nextSession.session_id, player: session.player } }
-      catch { setNotice(`${result.message} Saved. Reopen the game to start another round.`) }
-    } catch (error) { setNotice(`${result.message} ${error instanceof Error ? error.message : 'Score could not be saved.'}`) }
+      if (sessionGenerationRef.current === sessionGeneration && screen === 'play' && activeGame?.id === finishedGame.id) {
+        try { const nextSession = await startSession({ player_name: session.player, game_id: finishedGame.id, guest_id: guestId }); if(sessionGenerationRef.current===sessionGeneration)sessionRef.current = { id: nextSession.session_id, player: session.player } }
+        catch { if(sessionGenerationRef.current===sessionGeneration)setNotice(`${result.message} Saved. Reopen the game to start another round.`) }
+      }
+    } catch (error) { if(sessionGenerationRef.current===sessionGeneration){setResultDetails(current => current ? { ...current, saved: false } : current);setNotice(`${result.message} ${error instanceof Error ? error.message : 'Score could not be saved.'}`)} }
     finally { savingRef.current = false; setSaving(false) }
-  }, [activeGame, guestId, leaderboardGame, refreshProfile, soundOn])
+  }, [activeGame, guestId, leaderboardGame, refreshProfile, screen, soundSettings.effectsEnabled])
 
   const play = async (game: Game, pushRoute = true) => {
+    const sessionGeneration = ++sessionGenerationRef.current
+    setResultDetails(null)
     const player = name.trim() || 'Player'
     if(game.id==='password-generator') {
-      sessionRef.current=null;setActiveGame(game);setScreen('play');setNotice('');if(soundOn)playGameTune(game.id)
+      sessionRef.current=null;setActiveGame(game);setScreen('play');setNotice('');if(soundSettings.effectsEnabled)playGameTune(game.id);startGameMusic(game.id)
       if(pushRoute&&window.location.pathname!==`/tools/${game.id}`)window.history.pushState({},'','/tools/'+game.id)
-      return
+      return true
     }
     setNotice('Starting your play session…')
     try {
       const session = await startSession({ player_name: player, game_id: game.id, guest_id: guestId })
+      if (sessionGenerationRef.current !== sessionGeneration) return false
       localStorage.setItem(GUEST_KEY, session.guest_id)
-      if (soundOn) playGameTune(game.id)
+      if (soundSettings.effectsEnabled) playGameTune(game.id)
+      startGameMusic(game.id)
       sessionRef.current = { id: session.session_id, player }; setActiveGame(game); setScreen('play'); setNotice('')
       if (pushRoute && window.location.pathname !== `/games/${game.id}`) window.history.pushState({}, '', `/games/${game.id}`)
-    } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not start this game. Please try again.') }
+      return true
+    } catch {
+      if(sessionGenerationRef.current!==sessionGeneration)return false
+      sessionRef.current=null;setActiveGame(game);setScreen('play');setNotice('Offline play mode · your score and rewards will not be saved.');if(soundSettings.effectsEnabled)playGameTune(game.id);startGameMusic(game.id)
+      if (pushRoute && window.location.pathname !== `/games/${game.id}`) window.history.pushState({}, '', `/games/${game.id}`)
+      return true
+    }
   }
   const saveName = async () => {
     const cleaned = nameDraft.trim().slice(0,20); if (!cleaned) return
@@ -184,7 +220,7 @@ function App() {
       </nav>
       <button className="theme-toggle" onClick={()=>navigate('settings')} aria-label="Open settings"><SettingsIcon size={16}/></button>
       <button className="theme-toggle" onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={`Switch to ${theme==='dark'?'light':'dark'} theme`}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button>
-      <button className="theme-toggle" onClick={()=>setSoundOn(v=>!v)} aria-label={soundOn?'Mute arcade sounds':'Enable arcade sounds'}>{soundOn?<Volume2 size={16}/>:<VolumeX size={16}/>}</button>
+      <button className="theme-toggle" onClick={()=>updateSound({...soundSettings,effectsEnabled:!soundOn,musicEnabled:!soundOn})} aria-label={soundOn?'Mute arcade audio':'Enable arcade audio'}>{soundOn?<Volume2 size={16}/>:<VolumeX size={16}/>}</button>
       <div className="profile-area">{editingName?<form className="name-form" onSubmit={event=>{event.preventDefault();void saveName()}}><UserRound size={16}/><input aria-label="Choose a player name" placeholder="Your nickname" maxLength={20} value={nameDraft} onChange={event=>setNameDraft(event.target.value)}/><button aria-label="Save nickname" type="submit"><Check size={16}/></button></form>:<button className="profile-pill" onClick={()=>navigate('dashboard')}><span className={`avatar ${profile?.equipped_cosmetic_id?.startsWith('frame-')?'avatar-framed':''}`}>{name.slice(0,1).toUpperCase()||'P'}</span><span className="profile-name"><span>{name||'Player'}</span>{profile?.equipped_cosmetic_id==='title-stargazer'&&<small>STARGAZER</small>}</span><ChevronDown size={14}/></button>}</div>
     </header>
     <main>
@@ -198,14 +234,16 @@ function App() {
         </section>
       </>}
       {screen==='leaderboard'&&<section className="content-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> Back to games</button></div><div className="page-title-row"><div><div className="eyebrow muted">SKILL, GAME BY GAME</div><h1 className="page-title">High scores<span className="heading-period">.</span></h1><p className="page-subtitle">Rankings stay within one game so different scoring systems are never compared.</p></div><div className="trophy-illustration"><Trophy size={38}/><span>TOP<br/>PLAYERS</span></div></div><div className="leaderboard-controls"><label className="filter-select leaderboard-filter"><span>Game</span><select value={leaderboardGame} onChange={e=>setLeaderboardGame(e.target.value)}>{games.map(game=><option key={game.id} value={game.id}>{game.name}</option>)}</select><ChevronDown size={15}/></label><label className="filter-select leaderboard-filter"><span>Season</span><select value={leaderboardSeason} onChange={e=>setLeaderboardSeason(e.target.value as typeof leaderboardSeason)}><option value="current">This month</option><option value="all-time">All time</option></select><ChevronDown size={15}/></label></div><div className="leaderboard-card"><div className="table-head"><span>RANK / PLAYER</span><span>GAME</span><span>SCORE</span></div>{scores.length?scores.map((entry,index)=><div className="leader-row" key={`${entry.game_id}-${entry.created_at}-${index}`}><div className="player-cell"><span className={`rank rank-${index+1}`}>{index===0?<Crown size={15}/>:String(index+1).padStart(2,'0')}</span><span className={`leader-avatar hue-${index%5}`}>{entry.player_name.slice(0,1).toUpperCase()}</span><b>{entry.player_name}</b></div><span className="game-label">{games.find(game=>game.id===entry.game_id)?.name||entry.game_id}</span><strong className="score-label">{entry.score.toLocaleString()}<small> PTS</small></strong></div>):<div className="empty-state"><div className="empty-icon"><Trophy/></div><h3>It’s a clean slate.</h3><p>Play {games.find(game=>game.id===leaderboardGame)?.name||'a game'} and set a score.</p><button className="primary-button" onClick={()=>navigate('games')}>Pick a game <ArrowRight size={16}/></button></div>}</div></section>}
-      {screen==='play'&&activeGame&&<section className="content-page play-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> All games</button><span className={`category-tag ${activeGame.color}`}>{activeGame.category}</span></div><div className="play-title"><div><div className="eyebrow muted">ARCADE / {activeGame.category.toUpperCase()}</div><h1 className="page-title">{activeGame.name}<span className="heading-period">.</span></h1><p className="page-subtitle">{activeGame.description}</p></div><div className="play-meta"><span><UserRound size={14}/>{activeGame.players}</span><span><Clock3 size={14}/>{activeGame.duration}</span></div></div><div className="game-stage"><GameRenderer game={activeGame} onFinish={saveScore}/></div>{notice&&<div className={`result-banner outcome-${lastOutcome}`}><span><Sparkles size={17}/>{notice}</span>{saving&&<LoaderCircle size={16} className="spin"/>}</div>}<div className="play-tip"><CircleHelp size={15}/><span>Guest progress is saved to this browser profile. XP and PopCoins are earned by the arcade server.</span></div></section>}
+      {screen==='play'&&activeGame&&<section className="content-page play-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> All games</button><span className={`category-tag ${activeGame.color}`}>{activeGame.category}</span></div><div className="play-title"><div><div className="eyebrow muted">ARCADE / {activeGame.category.toUpperCase()}</div><h1 className="page-title">{activeGame.name}<span className="heading-period">.</span></h1><p className="page-subtitle">{activeGame.description}</p></div><div className="play-meta"><span><UserRound size={14}/>{activeGame.players}</span><span><Clock3 size={14}/>{activeGame.duration}</span></div></div><GameRoom game={activeGame} onFinish={saveScore} onRestart={()=>play(activeGame,false)}/>{notice&&<div className={`result-banner outcome-${lastOutcome}`} role="status"><span><Sparkles size={17}/>{notice}</span>{saving&&<LoaderCircle size={16} className="spin"/>}</div>}<div className="play-tip"><CircleHelp size={15}/><span>Guest progress is saved to this browser profile. XP and PopCoins are earned by the arcade server.</span></div></section>}
       {screen==='dashboard'&&<Dashboard profile={profile} games={games} achievements={achievements} onBrowse={()=>navigate('games')} onAchievements={()=>navigate('achievements')}/>}
       {screen==='challenges'&&<Challenges challenges={challenges} profile={profile} onBrowse={()=>navigate('games')}/>}
       {screen==='achievements'&&<Achievements achievements={achievements} profile={profile}/>}
       {screen==='shop'&&<Shop items={shopItems} profile={profile} onBuy={buyCosmetic} onEquip={equip}/>}
-      {screen==='settings'&&<SettingsPage theme={theme} soundOn={soundOn} onTheme={setTheme} onSound={setSoundOn} onBrowse={()=>navigate('games')}/>}
+      {screen==='settings'&&<SettingsPage theme={theme} motionLevel={motionLevel} soundSettings={soundSettings} onTheme={setTheme} onMotion={setMotionLevel} onSound={patch=>updateSound({...soundSettings,...patch})} onBrowse={()=>navigate('games')}/>}
     </main>
     <footer className="footer"><span>PIXEL POP ARCADE <b>·</b> PLAY A LITTLE, LEVEL UP</span><span>© 2026 <button onClick={()=>navigate('games')}>BACK TO THE FUN ↑</button></span></footer>
+    {resultDetails&&activeGame&&<GameResultDialog result={resultDetails} saving={saving} onClose={()=>setResultDetails(null)} onRetry={()=>{setResultDetails(null);void play(activeGame,false)}} onBrowse={()=>navigate('games')}/>}
+    <PoppyCompanion screen={screen} activeGame={activeGame} profile={profile} outcome={lastOutcome} notice={notice}/>
   </div>
 }
 
@@ -223,7 +261,19 @@ function Achievements({achievements,profile}:{achievements:Achievement[];profile
 function AchievementTile({achievement,unlocked}:{achievement:Achievement;unlocked:boolean}){return <article className={`achievement-tile ${unlocked?'unlocked':''}`}><span className="achievement-icon"><Award size={19}/></span><div><b>{achievement.name}</b><p>{achievement.description}</p></div><span className="achievement-state">{unlocked?'✓':'LOCKED'}</span></article>}
 function Shop({items,profile,onBuy,onEquip}:{items:Cosmetic[];profile:PlayerProfile|null;onBuy:(id:string)=>void;onEquip:(id:string)=>void}){return <section className="content-page v2-page"><div className="eyebrow muted">EARNED IN THE ARCADE · NEVER FOR SALE</div><h1 className="page-title">The Pop Shop<span className="heading-period">.</span></h1><p className="page-subtitle">Trade game-earned PopCoins for a little personality. No real-money purchases.</p><div className="shop-balance"><Coins/>{profile?.coins||0}<span>PopCoins available</span></div><div className="shop-grid">{items.map(item=>{const owned=profile?.inventory_ids.includes(item.id)||false;const equipped=profile?.equipped_cosmetic_id===item.id;return <article className="shop-item" key={item.id}><div className="cosmetic-preview" style={{'--cosmetic-color':item.color} as React.CSSProperties}><span>{item.type==='Theme'?'✦':item.type==='Avatar frame'?'◉':'✧'}</span></div><small>{item.type}</small><h3>{item.name}</h3>{owned?<button className="soft-button" disabled={equipped} onClick={()=>onEquip(item.id)}>{equipped?'Equipped':'Equip'}</button>:<button className="soft-button" disabled={!profile||profile.coins<item.price} onClick={()=>onBuy(item.id)}><Coins size={14}/>{item.price} coins</button>}</article>})}</div></section>}
 
-function SettingsPage({theme,soundOn,onTheme,onSound,onBrowse}:{theme:'dark'|'light';soundOn:boolean;onTheme:(value:'dark'|'light')=>void;onSound:(value:boolean|((current:boolean)=>boolean))=>void;onBrowse:()=>void}){return <section className="content-page v2-page"><div className="eyebrow muted">MAKE THE ARCADE YOURS</div><h1 className="page-title">Settings<span className="heading-period">.</span></h1><p className="page-subtitle">Appearance and sound preferences are stored in this browser.</p><div className="settings-list"><div className="settings-row"><div><b>Color theme</b><p>Choose the look that feels easiest on your eyes.</p></div><div className="segmented-control"><button className={theme==='dark'?'selected-mode':''} onClick={()=>onTheme('dark')}><Moon size={15}/> Dark</button><button className={theme==='light'?'selected-mode':''} onClick={()=>onTheme('light')}><Sun size={15}/> Light</button></div></div><div className="settings-row"><div><b>Arcade sounds</b><p>Each game has its own start tune, with shared win and loss sounds. Mute anytime.</p></div><button className={`soft-button ${soundOn?'selected-mode':''}`} onClick={()=>onSound(value=>!value)}>{soundOn?<><Volume2 size={15}/> Sound on</>:<><VolumeX size={15}/> Sound off</>}</button></div><div className="settings-row"><div><b>Guest profile</b><p>Progress belongs to a random guest ID saved in local browser storage. Clearing site data can make this profile inaccessible. Account sign-in is not configured yet.</p></div><span className="guest-badge">GUEST</span></div><div className="settings-row"><div><b>Motion</b><p>Animations respect your device’s reduced-motion accessibility setting.</p></div><span className="guest-badge">SYSTEM</span></div></div><button className="primary-button" onClick={onBrowse}>Back to the arcade <ArrowRight size={16}/></button></section>}
+function SettingsPage({theme,motionLevel,soundSettings,onTheme,onMotion,onSound,onBrowse}:{theme:'dark'|'light';motionLevel:'full'|'calm';soundSettings:SoundSettings;onTheme:(value:'dark'|'light')=>void;onMotion:(value:'full'|'calm')=>void;onSound:(patch:Partial<SoundSettings>)=>void;onBrowse:()=>void}){
+  const volumeControl=(label:keyof Pick<SoundSettings,'master'|'music'|'effects'>,title:string)=> <label className="audio-volume-row"><span>{title}<b>{Math.round(soundSettings[label]*100)}%</b></span><input aria-label={title} type="range" min="0" max="1" step="0.01" value={soundSettings[label]} onChange={event=>onSound({[label]:Number(event.target.value)})}/></label>
+  return <section className="content-page v2-page"><div className="eyebrow muted">MAKE THE ARCADE YOURS</div><h1 className="page-title">Settings<span className="heading-period">.</span></h1><p className="page-subtitle">Appearance and audio preferences are stored here. Motion follows your device accessibility setting.</p><div className="settings-list"><div className="settings-row"><div><b>Color theme</b><p>Choose the look that feels easiest on your eyes.</p></div><div className="segmented-control"><button className={theme==='dark'?'selected-mode':''} onClick={()=>onTheme('dark')}><Moon size={15}/> Dark</button><button className={theme==='light'?'selected-mode':''} onClick={()=>onTheme('light')}><Sun size={15}/> Light</button></div></div><div className="settings-row audio-settings-row"><div><b>Arcade Audio Studio</b><p>Game music loops while a round is open. Effects cover button sounds and game results. Audio begins after your first interaction.</p><div className="audio-volume-controls">{volumeControl('master','Master volume')}{volumeControl('music','Music volume')}{volumeControl('effects','Effects volume')}</div></div><div className="audio-switches"><button className={`soft-button ${soundSettings.musicEnabled?'selected-mode':''}`} aria-pressed={soundSettings.musicEnabled} onClick={()=>onSound({musicEnabled:!soundSettings.musicEnabled})}>{soundSettings.musicEnabled?'Music on':'Music off'}</button><button className={`soft-button ${soundSettings.effectsEnabled?'selected-mode':''}`} aria-pressed={soundSettings.effectsEnabled} onClick={()=>onSound({effectsEnabled:!soundSettings.effectsEnabled})}>{soundSettings.effectsEnabled?<><Volume2 size={15}/> Effects on</>:<><VolumeX size={15}/> Effects off</>}</button></div></div><div className="settings-row"><div><b>Guest profile</b><p>Progress belongs to a random guest ID saved in local browser storage. Clearing site data can make this profile inaccessible. Account sign-in is not configured yet.</p></div><span className="guest-badge">GUEST</span></div><div className="settings-row"><div><b>Animation intensity</b><p>Choose a calmer arcade or keep the full motion effects. Your device’s reduced-motion setting always takes priority.</p></div><div className="segmented-control"><button className={motionLevel==='full'?'selected-mode':''} aria-pressed={motionLevel==='full'} onClick={()=>onMotion('full')}>Full</button><button className={motionLevel==='calm'?'selected-mode':''} aria-pressed={motionLevel==='calm'} onClick={()=>onMotion('calm')}>Calm</button></div></div></div><button className="primary-button" onClick={onBrowse}>Back to the arcade <ArrowRight size={16}/></button></section>
+}
+
+function GameResultDialog({result,saving,onClose,onRetry,onBrowse}:{result:ResultDetails;saving:boolean;onClose:()=>void;onRetry:()=>void;onBrowse:()=>void}){
+  const dialogRef=useRef<HTMLElement|null>(null)
+  useEffect(()=>{const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;dialogRef.current?.querySelector<HTMLElement>('.result-dialog-close')?.focus();return()=>previous?.focus()},[])
+  const isBest=result.saved&&result.score>result.previousBest
+  const improvement=result.previousBest>0?Math.round((result.score-result.previousBest)/result.previousBest*100):null
+  const title=result.outcome==='win'?'YOU WIN!':result.outcome==='loss'?'SO CLOSE!':'ROUND COMPLETE'
+  return <div className="result-dialog-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}><section ref={dialogRef} className={`result-dialog result-dialog-${result.outcome}`} role="dialog" aria-modal="true" aria-labelledby="result-dialog-title"><button className="result-dialog-close" onClick={onClose} aria-label="Close results">×</button><span className="result-dialog-sparkle" aria-hidden="true">{result.outcome==='win'?'✦  ✧  ★  ✦':'♡  ✧  ♡'}</span><div className="eyebrow muted">{result.gameName}</div><h2 id="result-dialog-title">{title}</h2>{isBest&&<div className="personal-best-badge"><Trophy size={15}/> New personal best{improvement!==null?` · +${improvement}%`:''}</div>}<p className="result-dialog-message">{result.message}</p><div className="result-score-card"><span>FINAL SCORE</span><strong>{result.score.toLocaleString()}</strong>{result.previousBest>0&&<small>Previous best: {result.previousBest.toLocaleString()}</small>}</div><div className="reward-strip"><div><Zap size={16}/><b>+{result.rewards?.xp||0}</b><span>XP</span></div><div><Coins size={16}/><b>+{result.rewards?.coins||0}</b><span>PopCoins</span></div></div>{result.rewards?.achievements.length? <div className="result-unlocks"><b><Sparkles size={15}/> Unlocked</b><span>{result.rewards.achievements.map(item=>item.name).join(' · ')}</span></div>:null}{result.rewards?.challenges.length?<div className="result-unlocks"><b>Quest progress</b><span>{result.rewards.challenges.map(item=>item.name).join(' · ')}</span></div>:null}{!result.saved&&<p className="result-save-note" role="status">{saving?'Saving your score and rewards…':'Your score could not be saved. You can still play another round.'}</p>}<div className="result-dialog-actions"><button className="primary-button" onClick={onRetry}><RefreshCw size={15}/> Play again</button><button className="soft-button" onClick={onBrowse}>Back to games</button></div></section></div>
+}
 
 const ambientIcons = ['✦', '♡', '✨', '💖', '✧', '🎮', '🌟', '🪄', '♡', '⭐', '🦋', '✦', '💫', '🎀', '✨', '💖', '🌙', '✧', '🪄', '♡']
 const confettiColors = ['#ff8fb3', '#ffd76a', '#70e0bd', '#a78bfa', '#82b9ff', '#fff0a8']

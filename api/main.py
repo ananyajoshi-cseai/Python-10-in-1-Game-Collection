@@ -148,7 +148,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Pixel Pop Arcade API",
-    version="1.0.0",
+    version="2.5.0",
     lifespan=lifespan,
     telemetry={"logs": False},
 )

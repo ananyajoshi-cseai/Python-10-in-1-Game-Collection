@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { ArrowRight, Brain, Clock3, Gamepad2, Grid3X3, Heart, MousePointer2, RefreshCw, UserRound, Zap } from 'lucide-react'
 import type { Game } from '../api'
 import { BonusTool, NewGame, type GameResult } from './newGames'
+import { useGamePaused } from './GamePauseContext'
 
 const iconMap = { 'grid-3x3': Grid3X3, brain: Brain, zap: Zap, 'mouse-pointer-2': MousePointer2, 'gamepad-2': Gamepad2 }
 const gameArt: Record<string, string> = {
@@ -47,8 +48,9 @@ function MemoryMatch({ onFinish }: { onFinish: (result: GameResult) => void }) {
 type Problem={text:string;answer:number}
 function nextProblem():Problem{const a=2+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*18);const op=Math.random()<.5?'+':'×';return {text:`${a} ${op} ${b}`,answer:op==='+'?a+b:a*b}}
 function QuickMath({onFinish}:{onFinish:(result:GameResult)=>void}){
+ const paused=useGamePaused()
  const [problem,setProblem]=useState(nextProblem);const [answer,setAnswer]=useState('');const [round,setRound]=useState(1);const [correct,setCorrect]=useState(0);const [started,setStarted]=useState(false);const [done,setDone]=useState(false);const [seconds,setSeconds]=useState(30)
- useEffect(()=>{if(!started||done)return;const timer=window.setInterval(()=>setSeconds(s=>{if(s<=1){setDone(true);return 0}return s-1}),1000);return()=>window.clearInterval(timer)},[started,done])
+ useEffect(()=>{if(!started||done||paused)return;const timer=window.setInterval(()=>setSeconds(s=>{if(s<=1){setDone(true);return 0}return s-1}),1000);return()=>window.clearInterval(timer)},[started,done,paused])
  const scoreSent=useRef(false)
  useEffect(()=>{if(done&&!scoreSent.current){scoreSent.current=true;onFinish({score:correct*100+seconds*10,message:`Round complete — ${correct}/10 correct!`,outcome:correct>=6?'win':'loss'})}},[done])
  const submit=(event:FormEvent)=>{event.preventDefault();if(!started)setStarted(true);const right=Number(answer)===problem.answer;const updated=correct+(right?1:0);setCorrect(updated);setAnswer('');if(round>=10){setDone(true)}else{setRound(round+1);setProblem(nextProblem())}}
@@ -57,8 +59,10 @@ function QuickMath({onFinish}:{onFinish:(result:GameResult)=>void}){
 }
 
 function ReactionTap({onFinish}:{onFinish:(result:GameResult)=>void}){
+ const paused=useGamePaused()
  const [state,setState]=useState<'ready'|'wait'|'go'|'done'|'early'>('ready');const [start,setStart]=useState(0);const [elapsed,setElapsed]=useState(0);const timer=useMemo(()=>({id:0}),[])
  useEffect(()=>()=>window.clearTimeout(timer.id),[timer])
+ useEffect(()=>{if(paused&&state==='wait'){window.clearTimeout(timer.id);setState('ready')}},[paused,state,timer])
  const begin=()=>{window.clearTimeout(timer.id);setState('wait');timer.id=window.setTimeout(()=>{setStart(performance.now());setState('go')},900+Math.random()*2500)}
  const tap=()=>{if(state==='ready'){begin();return}if(state==='wait'){window.clearTimeout(timer.id);setState('early');return}if(state==='go'){const ms=Math.round(performance.now()-start);setElapsed(ms);setState('done');onFinish({score:Math.max(1,5000-ms),message:`Your reaction time: ${ms} ms.`,outcome:'win'})}if(state==='done'||state==='early')setState('ready')}
  const copy={ready:'Tap to start',wait:'Wait for green…',go:'TAP NOW!',done:`${elapsed} ms`,early:'Too soon!'}[state]
