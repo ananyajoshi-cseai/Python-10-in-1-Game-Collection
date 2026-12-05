@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Brain, Check, ChevronDown, CircleHelp, Clock3, Crown, Gamepad2, Grid3X3, LoaderCircle, MousePointer2, RefreshCw, Sparkles, Trophy, UserRound, Zap } from 'lucide-react'
-import { getGames, getScores, postScore, type Game, type Score } from './api'
+import { getGames, getScores, postScore, startSession, type Game, type Score } from './api'
 
 type Screen = 'games' | 'leaderboard' | 'play'
 type GameResult = { score: number; message: string }
@@ -19,6 +19,8 @@ function App() {
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const [filter, setFilter] = useState('All games')
+  const sessionRef = useRef<{ id: string; player: string } | null>(null)
+  const savingRef = useRef(false)
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -32,22 +34,44 @@ function App() {
   useEffect(() => { void refresh() }, [refresh])
 
   const saveScore = useCallback(async (result: GameResult) => {
-    if (!activeGame || saving) return
-    const player = name.trim() || 'Player'
+    if (!activeGame || savingRef.current) return
+    const session = sessionRef.current
+    if (!session) {
+      setNotice('Your play session could not be verified. Return to the game library and start again.')
+      return
+    }
+    savingRef.current = true
     setSaving(true); setNotice('')
     try {
-      await postScore({ player_name: player, game_id: activeGame.id, score: result.score })
+      await postScore({ player_name: session.player, game_id: activeGame.id, score: result.score, session_id: session.id })
+      sessionRef.current = null
       setNotice(`${result.message} Score saved to the leaderboard!`)
-      setScores(await getScores())
+      void getScores().then(setScores).catch(() => undefined)
+      try {
+        const nextSession = await startSession({ player_name: session.player, game_id: activeGame.id })
+        sessionRef.current = { id: nextSession.session_id, player: session.player }
+      } catch {
+        setNotice(`${result.message} Score saved. Return to the library and reopen the game to play again.`)
+      }
     } catch (error) {
       setNotice(`${result.message} ${error instanceof Error ? error.message : 'Score could not be saved.'}`)
-    } finally { setSaving(false) }
-  }, [activeGame, name, saving])
+    } finally { savingRef.current = false; setSaving(false) }
+  }, [activeGame])
 
   const categories = useMemo(() => ['All games', ...new Set(games.map(game => game.category))], [games])
   const visibleGames = games.filter(game => filter === 'All games' || game.category === filter)
-  const changeScreen = (next: Screen) => { setScreen(next); setActiveGame(null); setNotice('') }
-  const play = (game: Game) => { setActiveGame(game); setScreen('play'); setNotice('') }
+  const changeScreen = (next: Screen) => { setScreen(next); setActiveGame(null); sessionRef.current = null; setNotice('') }
+  const play = async (game: Game) => {
+    const player = name.trim() || 'Player'
+    setNotice('Starting your play session…')
+    try {
+      const session = await startSession({ player_name: player, game_id: game.id })
+      sessionRef.current = { id: session.session_id, player }
+      setActiveGame(game); setScreen('play'); setNotice('')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not start this game. Please try again.')
+    }
+  }
   const saveName = () => {
     const cleaned = nameDraft.trim().slice(0, 20)
     if (!cleaned) return
