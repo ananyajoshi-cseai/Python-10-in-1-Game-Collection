@@ -20,10 +20,85 @@ def begin(client, *, game_id="tic-tac-toe", player_name="Pixel Player"):
     return response.json()["session_id"]
 
 
-def test_catalog_has_fifteen_games(client):
+def test_catalog_has_thirty_playable_games(client):
     response = client.get("/api/games")
     assert response.status_code == 200
-    assert len(response.json()) == 15
+    assert len(response.json()) == 30
+    assert len({game["id"] for game in response.json()}) == 30
+
+
+def test_guest_progression_challenges_favorites_and_shop(client):
+    # Use the guest identity returned by a newly opened session.
+    assert any(game["id"] == "snake" for game in client.get("/api/games").json())
+    opened = client.post("/api/sessions", json={"game_id": "snake", "player_name": "Pixel Player"}).json()
+    guest_id = opened["guest_id"]
+    saved = client.post("/api/scores", json={
+        "session_id": opened["session_id"], "player_name": "Pixel Player", "game_id": "snake", "score": 300,
+    })
+    assert saved.status_code == 201
+    assert saved.json()["rewards"]["xp"] >= 20
+    profile = client.get(f"/api/profiles/{guest_id}")
+    assert profile.status_code == 200
+    assert profile.json()["total_plays"] == 1
+    assert profile.json()["xp"] >= 20
+    assert profile.json()["coins"] >= 5
+    assert client.post(f"/api/profiles/{guest_id}/favorites/snake").json() == {"favorite": True}
+    assert "snake" in client.get(f"/api/profiles/{guest_id}").json()["favorite_ids"]
+    assert client.get(f"/api/profiles/{guest_id}/challenges").json()["daily"]["progress"] == 1
+    assert client.get("/api/shop").status_code == 200
+    assert client.get("/api/achievements").json()[0]["id"] == "first-pop"
+
+
+def test_daily_challenge_awards_once_and_cosmetics_can_be_equipped(client):
+    guest_id = "85c92ee2-5144-47fd-8f0b-6ee14d3e3bb2"
+    games = ["snake", "2048", "sudoku"]
+    rewards = []
+    for game_id in games:
+        session = client.post("/api/sessions", json={"game_id": game_id, "player_name": "Quest Player", "guest_id": guest_id}).json()
+        result = client.post("/api/scores", json={
+            "session_id": session["session_id"], "player_name": "Quest Player", "game_id": game_id, "score": 100,
+        })
+        assert result.status_code == 201
+        rewards.append(result.json()["rewards"])
+
+    assert any(challenge["id"].startswith("daily:") for reward in rewards for challenge in reward["challenges"])
+    assert sum(reward["xp"] for reward in rewards) >= 210
+    challenges = client.get(f"/api/profiles/{guest_id}/challenges").json()
+    assert challenges["daily"]["progress"] == 3
+    assert challenges["daily"]["completed"] is True
+
+    profile = client.get(f"/api/profiles/{guest_id}").json()
+    assert profile["category_performance"]
+    edited = client.patch(f"/api/profiles/{guest_id}", json={"player_name": "Quest Champion"})
+    assert edited.status_code == 200
+    assert edited.json()["player_name"] == "Quest Champion"
+
+    purchase = client.post("/api/shop/frame-candy/purchase", json={"guest_id": guest_id})
+    assert purchase.status_code == 200
+    assert "frame-candy" in purchase.json()["profile"]["inventory_ids"]
+    equipped = client.patch(f"/api/profiles/{guest_id}/cosmetics/frame-candy")
+    assert equipped.status_code == 200
+    assert equipped.json()["equipped_cosmetic_id"] == "frame-candy"
+    assert client.patch(f"/api/profiles/{guest_id}/cosmetics/theme-mint").status_code == 409
+    assert client.post("/api/shop/frame-candy/purchase", json={"guest_id": guest_id}).status_code == 409
+
+
+def test_daily_progression_rewards_stop_after_ten_runs(client):
+    guest_id = "e48b5837-396e-4c22-a3d0-384ea6ca553f"
+    rewards = []
+    for _ in range(11):
+        session = client.post("/api/sessions", json={"game_id": "magic-8-ball", "player_name": "Daily Player", "guest_id": guest_id}).json()
+        result = client.post("/api/scores", json={
+            "session_id": session["session_id"], "player_name": "Daily Player", "game_id": "magic-8-ball", "score": 1,
+        })
+        assert result.status_code == 201
+        rewards.append(result.json()["rewards"])
+
+    assert rewards[-1]["xp"] == 0
+    assert rewards[-1]["coins"] == 0
+    profile = client.get(f"/api/profiles/{guest_id}").json()
+    assert profile["total_plays"] == 11
+    assert client.get("/api/leaderboard?game_id=magic-8-ball&season=current").json()
 
 
 def test_score_requires_a_matching_play_session_and_is_one_time(client):
