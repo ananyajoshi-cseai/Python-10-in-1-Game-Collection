@@ -20,11 +20,19 @@ def begin(client, *, game_id="tic-tac-toe", player_name="Pixel Player"):
     return response.json()["session_id"]
 
 
-def test_catalog_has_thirty_playable_games(client):
+def test_catalog_has_forty_playable_games(client):
     response = client.get("/api/games")
     assert response.status_code == 200
-    assert len(response.json()) == 30
-    assert len({game["id"] for game in response.json()}) == 30
+    assert len(response.json()) == 40
+    assert len({game["id"] for game in response.json()}) == 40
+    assert {"chess", "checkers", "space-invaders", "pixel-maze-chase", "bubble-shooter", "fruit-slice", "ludo", "solitaire", "nonogram", "beat-rush"} <= {game["id"] for game in response.json()}
+
+
+def test_v3_achievement_catalog_has_one_hundred_awards(client):
+    awards = client.get("/api/achievements").json()
+    assert len(awards) == 100
+    completionist = next(award for award in awards if award["id"] == "completionist")
+    assert completionist["threshold"] == 40
 
 
 def test_guest_progression_challenges_favorites_and_shop(client):

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { ArrowRight, Brain, Clock3, Gamepad2, Grid3X3, Heart, MousePointer2, RefreshCw, UserRound, Zap } from 'lucide-react'
 import type { Game } from '../api'
 import { BonusTool, NewGame, type GameResult } from './newGames'
+import { V3Game } from './v3Games'
 import { useGamePaused } from './GamePauseContext'
 
 const iconMap = { 'grid-3x3': Grid3X3, brain: Brain, zap: Zap, 'mouse-pointer-2': MousePointer2, 'gamepad-2': Gamepad2 }
@@ -12,9 +13,10 @@ const gameArt: Record<string, string> = {
   snake: '🐍', '2048': '🔢', 'falling-blocks': '🧱', 'flappy-pixel': '🐦', minesweeper: '💣',
   sudoku: '🔢', wordle: '🟩', hangman: '🪢', 'brick-breaker': '🧱', pong: '🏓', 'maze-runner': '🧭',
   'simon-says': '🎨', 'whack-a-mole': '🔨', 'typing-speed': '⌨️', 'sliding-puzzle': '🧩',
-  'asteroid-dash': '☄️', 'password-generator': '🔐',
+  'asteroid-dash': '☄️', 'password-generator': '🔐', chess: '♟️', checkers: '🔴', 'space-invaders': '👾', 'pixel-maze-chase': '🟡', 'bubble-shooter': '🫧', 'fruit-slice': '🍉', ludo: '🎲', solitaire: '🃏', nonogram: '🧩', 'beat-rush': '🎵',
 }
 const V2_GAME_IDS = new Set(['snake','2048','falling-blocks','flappy-pixel','minesweeper','sudoku','wordle','hangman','brick-breaker','pong','maze-runner','simon-says','whack-a-mole','typing-speed','sliding-puzzle','asteroid-dash'])
+const V3_GAME_IDS = new Set(['chess','checkers','space-invaders','pixel-maze-chase','bubble-shooter','fruit-slice','ludo','solitaire','nonogram','beat-rush'])
 
 export function GameCard({ game, index, favorite, onFavorite, onPlay }: { game: Game; index: number; favorite: boolean; onFavorite: () => void; onPlay: () => void }) {
   const Icon = iconMap[game.icon as keyof typeof iconMap] || Gamepad2
@@ -26,13 +28,13 @@ function GamePanel({ title, subtitle, children, onRestart }: { title: string; su
 }
 
 function TicTacToe({ onFinish }: { onFinish: (result: GameResult) => void }) {
-  const [board, setBoard] = useState<(string | null)[]>(Array(9).fill(null)); const [done, setDone] = useState(false); const [message, setMessage] = useState('Your turn — you are X.'); const [difficulty,setDifficulty]=useState<'easy'|'medium'|'hard'>('medium')
+  const [board, setBoard] = useState<(string | null)[]>(Array(9).fill(null)); const [done, setDone] = useState(false); const [message, setMessage] = useState('Your turn — you are X.'); const [difficulty,setDifficulty]=useState<'easy'|'medium'|'hard'>(()=>{const saved=localStorage.getItem('pixel-pop-ttt-difficulty');return saved==='easy'||saved==='hard'?saved:'medium'})
   const winnerOf = (cells: (string | null)[]) => { for (const [a,b,c] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]) if (cells[a] && cells[a] === cells[b] && cells[b] === cells[c]) return cells[a]; return null }
-  const finish = (cells: (string|null)[], winner: string | null) => { const final = winner || (!cells.includes(null) ? 'draw' : null); if (final) { setDone(true); const result: GameResult = final === 'X' ? {score:1000,message:'You got three in a row!',outcome:'win'} : final === 'draw' ? {score:300,message:'A perfect draw!',outcome:'complete'} : {score:100,message:'Good round!',outcome:'loss'}; setMessage(final === 'X' ? 'You win!' : final === 'draw' ? 'It’s a draw!' : 'Computer wins this round.'); onFinish(result); return true } return false }
+  const finish = (cells: (string|null)[], winner: string | null) => { const final = winner || (!cells.includes(null) ? 'draw' : null); if (final) { setDone(true); const levels=['easy','medium','hard'] as const;const index=levels.indexOf(difficulty);const next=final==='X'?levels[Math.min(2,index+1)]:final==='O'?levels[Math.max(0,index-1)]:difficulty;setDifficulty(next);localStorage.setItem('pixel-pop-ttt-difficulty',next);const result: GameResult = final === 'X' ? {score:1000,message:`You won! Next round adapts to ${next}.`,outcome:'win'} : final === 'draw' ? {score:300,message:'A perfect draw! Difficulty stays balanced.',outcome:'complete'} : {score:100,message:`Good round — next round adapts to ${next}.`,outcome:'loss'}; setMessage(final === 'X' ? 'You win!' : final === 'draw' ? 'It’s a draw!' : 'Computer wins this round.'); onFinish(result); return true } return false }
   const minimax=(cells:(string|null)[],turn:'X'|'O',depth:number):{score:number;move:number}=>{const winner=winnerOf(cells);if(winner==='O')return{score:10-depth,move:-1};if(winner==='X')return{score:depth-10,move:-1};const available=cells.map((v,i)=>v? -1:i).filter(i=>i>=0);if(!available.length)return{score:0,move:-1};let best={score:turn==='O'?-Infinity:Infinity,move:available[0]};for(const move of available){const next=[...cells];next[move]=turn;const result=minimax(next,turn==='O'?'X':'O',depth+1);if((turn==='O'&&result.score>best.score)||(turn==='X'&&result.score<best.score))best={score:result.score,move}}return best}
   const move = (index: number) => { if (board[index] || done) return; const next = [...board]; next[index] = 'X'; setBoard(next); if (finish(next, winnerOf(next))) return; const available = next.map((value,i) => value ? -1 : i).filter(i => i >= 0); let cpu = available[Math.floor(Math.random()*available.length)]; if(difficulty==='medium'){for(const candidate of available){const trial=[...next];trial[candidate]='O';if(winnerOf(trial)==='O'){cpu=candidate;break}trial[candidate]='X';if(winnerOf(trial)==='X')cpu=candidate}} if(difficulty==='hard')cpu=minimax(next,'O',0).move; next[cpu] = 'O'; setBoard(next); if (!finish(next,winnerOf(next))) setMessage('Your turn — find your line.') }
   const restart = () => { setBoard(Array(9).fill(null)); setDone(false); setMessage('Your turn — you are X.') }
-  return <GamePanel title="Three in a row." subtitle={message} onRestart={restart}><label className="difficulty-select">Opponent <select value={difficulty} onChange={event=>{setDifficulty(event.target.value as typeof difficulty);restart()}}><option value="easy">Easy · Rookie</option><option value="medium">Medium · Smart</option><option value="hard">Hard · Minimax</option></select></label><div className="ttt-board">{board.map((value,i)=><button key={i} className={`ttt-cell ${value === 'X' ? 'x-cell' : 'o-cell'}`} onClick={()=>move(i)} aria-label={`Cell ${i+1}${value ? `: ${value}` : ''}`} disabled={!!value||done}>{value}</button>)}</div><div className="game-instruction"><span className="symbol-chip x-cell">X</span> You <span className="instruction-separator">·</span><span className="symbol-chip o-cell">O</span> Arcade bot</div></GamePanel>
+  return <GamePanel title="Three in a row." subtitle={message} onRestart={restart}><label className="difficulty-select">Adaptive opponent <select value={difficulty} onChange={event=>{const level=event.target.value as typeof difficulty;setDifficulty(level);localStorage.setItem('pixel-pop-ttt-difficulty',level);restart()}}><option value="easy">Easy · Rookie</option><option value="medium">Medium · Smart</option><option value="hard">Hard · Minimax</option></select></label><p className="game-instruction">Difficulty learns from recent rounds and shifts one step after each win or loss.</p><div className="ttt-board">{board.map((value,i)=><button key={i} className={`ttt-cell ${value === 'X' ? 'x-cell' : 'o-cell'}`} onClick={()=>move(i)} aria-label={`Cell ${i+1}${value ? `: ${value}` : ''}`} disabled={!!value||done}>{value}</button>)}</div><div className="game-instruction"><span className="symbol-chip x-cell">X</span> You <span className="instruction-separator">·</span><span className="symbol-chip o-cell">O</span> Arcade bot</div></GamePanel>
 }
 
 const EMOJIS = ['🍓','🍋','🍇','🍉','🍒','🍊','🥝','🫐']
@@ -73,6 +75,7 @@ function ReactionTap({onFinish}:{onFinish:(result:GameResult)=>void}){
 export function GameRenderer({ game, onFinish }: { game: Game; onFinish: (result: GameResult) => void }) {
   if (game.id === 'password-generator') return <BonusTool />
   if (V2_GAME_IDS.has(game.id)) return <NewGame gameId={game.id} onFinish={onFinish} />
+  if (V3_GAME_IDS.has(game.id)) return <V3Game gameId={game.id} onFinish={onFinish} />
   switch (game.id) {
     case 'tic-tac-toe': return <TicTacToe onFinish={onFinish} />
     case 'memory-match': return <MemoryMatch onFinish={onFinish} />
