@@ -41,6 +41,9 @@ Tic-Tac-Toe includes difficulty levels and a minimax opponent; Connect Four uses
 - Per-game leaderboards and current-month or all-time views.
 - Original synthesized start tunes for every game, shared win/loss fanfares, and a sound toggle.
 - Win confetti, softly falling arcade icons, and glowing interactive buttons; motion respects reduced-motion settings.
+- Arcade Audio Studio with independent master, soundtrack, and effects volume controls plus continuous game-specific procedural music.
+- Poppy, an optional rule-based arcade companion, and a shared game room with instructions, pause, restart, and fullscreen controls.
+- Outcome screens with personal-best comparisons and server-awarded XP, PopCoins, achievements, and quest rewards.
 - Server-created one-use sessions, score caps, bounded daily rewards, and profile-linked score history.
 
 Profiles use a random guest ID held in browser storage; there is no account authentication or recovery yet. Clearing browser storage can make a guest profile inaccessible. Session-bound score checks discourage accidental mismatches and duplicate submissions, but the server does not replay game inputs, so this is not cheat-proof competitive scoring.
