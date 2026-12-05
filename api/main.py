@@ -13,7 +13,12 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StringConstraints
 
-from api.catalog import ACHIEVEMENTS, BONUS_TOOLS, CHALLENGE_TEMPLATES, COSMETICS, GAME_IDS, GAME_SCORE_LIMITS, GAMES
+try:
+    # Vercel builds the API with `api/` as the service root, so the catalog is
+    # an adjacent module there. The package import keeps repo-root tests working.
+    from catalog import ACHIEVEMENTS, BONUS_TOOLS, CHALLENGE_TEMPLATES, COSMETICS, GAME_IDS, GAME_SCORE_LIMITS, GAMES
+except ModuleNotFoundError:
+    from api.catalog import ACHIEVEMENTS, BONUS_TOOLS, CHALLENGE_TEMPLATES, COSMETICS, GAME_IDS, GAME_SCORE_LIMITS, GAMES
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
