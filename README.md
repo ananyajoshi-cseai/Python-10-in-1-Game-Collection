@@ -46,6 +46,10 @@ Tic-Tac-Toe includes difficulty levels and a minimax opponent; Connect Four uses
 - Outcome screens with personal-best comparisons and server-awarded XP, PopCoins, achievements, and quest rewards.
 - Server-created one-use sessions, score caps, bounded daily rewards, and profile-linked score history.
 
+## Version 3 preview
+
+V3 development starts with a personalized home hub, six themed worlds, a Pixel Passport progress view, and transparent game suggestions based on favorites, completed rounds, and category scores. The arcade currently has 30 games; the ten V3 games, accounts, cross-device sync, and online multiplayer are still in development and are not included yet.
+
 Profiles use a random guest ID held in browser storage; there is no account authentication or recovery yet. Clearing browser storage can make a guest profile inaccessible. Session-bound score checks discourage accidental mismatches and duplicate submissions, but the server does not replay game inputs, so this is not cheat-proof competitive scoring.
 
 ## Stack

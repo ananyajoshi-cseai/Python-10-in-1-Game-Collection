@@ -6,9 +6,11 @@ import { GameCard } from './games/legacyGames'
 import { getSoundSettings, playButtonTone, playGameActionTone, playGameTune, playOutcomeTune, setSoundSettings, startGameMusic, stopGameMusic, unlockAudio, type SoundSettings } from './audio'
 import PoppyCompanion from './PoppyCompanion'
 import GameRoom from './GameRoom'
+import HomeHub from './HomeHub'
 import { BONUS_TOOLS as LOCAL_BONUS_TOOLS, GAMES as LOCAL_GAMES } from './games/catalog'
+import { WORLDS } from './games/worlds'
 
-type Screen = 'games' | 'leaderboard' | 'play' | 'dashboard' | 'challenges' | 'achievements' | 'shop' | 'settings'
+type Screen = 'home' | 'games' | 'leaderboard' | 'play' | 'dashboard' | 'challenges' | 'achievements' | 'shop' | 'settings'
 type ResultDetails = GameResult & { gameId: string; gameName: string; previousBest: number; saved: boolean; rewards?: { xp: number; coins: number; achievements: { name: string }[]; challenges: { name: string }[] } }
 const GUEST_KEY = 'pixel-pop-guest-id'
 function getGuestId() {
@@ -18,6 +20,7 @@ function getGuestId() {
 }
 function screenFromPath(): Screen {
   const path = window.location.pathname
+  if (path === '/games') return 'games'
   if (path === '/leaderboard') return 'leaderboard'
   if (path === '/profile') return 'dashboard'
   if (path === '/challenges') return 'challenges'
@@ -25,7 +28,7 @@ function screenFromPath(): Screen {
   if (path === '/shop') return 'shop'
   if (path === '/settings') return 'settings'
   if (path.startsWith('/games/') || path.startsWith('/tools/')) return 'play'
-  return 'games'
+  return path === '/' ? 'home' : 'games'
 }
 
 function App() {
@@ -47,6 +50,7 @@ function App() {
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(false)
   const [filter, setFilter] = useState('All games')
+  const [selectedWorld, setSelectedWorld] = useState('all')
   const [search, setSearch] = useState('')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [leaderboardGame, setLeaderboardGame] = useState('tic-tac-toe')
@@ -124,7 +128,7 @@ function App() {
   }, [games, bonusTools, loading])
 
   const navigate = (next: Screen, game?: Game | null) => {
-    const path = next === 'games' ? '/' : next === 'dashboard' ? '/profile' : next === 'play' && game ? game.id==='password-generator'?`/tools/${game.id}`:`/games/${game.id}` : `/${next}`
+    const path = next === 'home' ? '/' : next === 'games' ? '/games' : next === 'dashboard' ? '/profile' : next === 'play' && game ? game.id==='password-generator'?`/tools/${game.id}`:`/games/${game.id}` : `/${next}`
     sessionGenerationRef.current++
     if (next !== 'play') stopGameMusic()
     if (window.location.pathname !== path) window.history.pushState({}, '', path)
@@ -204,15 +208,17 @@ function App() {
   }
   const equip = async (id:string) => {try{setProfile(await equipCosmetic(guestId,id));setNotice('Cosmetic equipped.')}catch(error){setNotice(error instanceof Error?error.message:'Cosmetic could not be equipped.')}}
   const categories = useMemo(() => ['All games', ...new Set(games.map(game => game.category))], [games])
-  const filteredGames = games.filter(game => (filter === 'All games' || game.category === filter) && game.name.toLowerCase().includes(search.toLowerCase()) && (!favoritesOnly || profile?.favorite_ids.includes(game.id)))
+  const filteredGames = games.filter(game => (filter === 'All games' || game.category === filter) && (selectedWorld === 'all' || !!WORLDS.find(world => world.id === selectedWorld)?.gameIds.includes(game.id)) && game.name.toLowerCase().includes(search.toLowerCase()) && (!favoritesOnly || profile?.favorite_ids.includes(game.id)))
+  const exploreWorld = (worldId: string) => { setSelectedWorld(worldId); setFilter('All games'); setSearch(''); setFavoritesOnly(false); navigate('games'); window.setTimeout(() => document.getElementById('game-library')?.scrollIntoView({ behavior: 'smooth' }), 80) }
 
   return <div className="app-shell v2-shell">
     <AmbientBackdrop />
     <ConfettiBurst active={celebration} />
     <header className="topbar v2-topbar">
-      <button className="brand" onClick={() => navigate('games')} aria-label="Pixel Pop Arcade home"><span className="brand-mark"><Gamepad2 size={22}/></span><span>pixel<span className="brand-accent">pop</span><small>ARCADE UNIVERSE</small></span></button>
+      <button className="brand" onClick={() => navigate('home')} aria-label="Pixel Pop Arcade home"><span className="brand-mark"><Gamepad2 size={22}/></span><span>pixel<span className="brand-accent">pop</span><small>ARCADE UNIVERSE</small></span></button>
       <nav className="main-nav v2-nav" aria-label="Main navigation">
-        <button className={screen==='games'||screen==='play'?'nav-link active':'nav-link'} onClick={()=>navigate('games')}>Explore</button>
+        <button className={screen==='home'?'nav-link active':'nav-link'} onClick={()=>navigate('home')}>Home</button>
+        <button className={screen==='games'||screen==='play'?'nav-link active':'nav-link'} onClick={()=>{setSelectedWorld('all');navigate('games')}}>Explore</button>
         <button className={screen==='challenges'?'nav-link active':'nav-link'} onClick={()=>navigate('challenges')}>Quests</button>
         <button className={screen==='achievements'?'nav-link active':'nav-link'} onClick={()=>navigate('achievements')}>Awards</button>
         <button className={screen==='leaderboard'?'nav-link active':'nav-link'} onClick={()=>navigate('leaderboard')}>Rankings</button>
@@ -224,13 +230,14 @@ function App() {
       <div className="profile-area">{editingName?<form className="name-form" onSubmit={event=>{event.preventDefault();void saveName()}}><UserRound size={16}/><input aria-label="Choose a player name" placeholder="Your nickname" maxLength={20} value={nameDraft} onChange={event=>setNameDraft(event.target.value)}/><button aria-label="Save nickname" type="submit"><Check size={16}/></button></form>:<button className="profile-pill" onClick={()=>navigate('dashboard')}><span className={`avatar ${profile?.equipped_cosmetic_id?.startsWith('frame-')?'avatar-framed':''}`}>{name.slice(0,1).toUpperCase()||'P'}</span><span className="profile-name"><span>{name||'Player'}</span>{profile?.equipped_cosmetic_id==='title-stargazer'&&<small>STARGAZER</small>}</span><ChevronDown size={14}/></button>}</div>
     </header>
     <main>
+      {screen==='home'&&loading?<section className="home-hub"><div className="loading-state"><LoaderCircle className="spin"/> Opening your universe…</div></section>:screen==='home'&&<HomeHub name={name} games={games} profile={profile} onPlay={game=>void play(game)} onExplore={()=>{setSelectedWorld('all');navigate('games')}} onWorld={exploreWorld}/>}
       {screen==='games'&&<>
         <section className="hero v2-hero"><div className="hero-copy"><div className="eyebrow"><span className="status-dot"/> YOUR ARCADE UNIVERSE</div><h1>Ready,<br/><span>Player One?</span></h1><p>30 games, tiny quests, and one more round waiting for you.</p><button className="primary-button" onClick={()=>document.getElementById('game-library')?.scrollIntoView({behavior:'smooth'})}>Play now <ArrowRight size={17}/></button><div className="hero-footnote"><span className="hero-level">LV {profile?.level||1}</span><span>{profile?.xp||0} XP · {profile?.coins||0} PopCoins</span></div></div><div className="hero-art v2-art" aria-hidden="true"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-spark spark-one">✦</div><div className="art-spark spark-two">✳</div><div className="art-spark spark-three">✦</div><div className="art-card card-back"><span>2048</span><small>MERGE</small></div><div className="art-card card-front"><span>🐍</span><small>YOUR<br/>NEXT RUN</small></div><div className="art-sticker">30<br/>GAMES</div><div className="art-score">+<b>20</b><small>XP / ROUND</small></div></div><div className="hero-tag">PICK<br/>YOUR PLAY</div></section>
         <section className="progress-strip"><div className="progress-stat"><span className="stat-icon lilac"><Crown size={17}/></span><span><b>Level {profile?.level||1}</b><small>{profile?.xp_into_level||0}/{profile?.xp_to_next_level||100} XP TO NEXT</small></span></div><div className="xp-track"><span style={{width:`${profile?.xp_into_level||0}%`}}/></div><button className="progress-stat clickable" onClick={()=>navigate('dashboard')}><span className="stat-icon coral"><Trophy size={17}/></span><span><b>{profile?.achievements.length||0}/40</b><small>ACHIEVEMENTS</small></span></button><button className="progress-stat clickable" onClick={()=>navigate('challenges')}><span className="stat-icon mint"><Flame size={17}/></span><span><b>{challenges?.daily.progress||0}/3</b><small>DAILY QUEST</small></span></button><button className="coins-pill" onClick={()=>navigate('shop')}><Coins size={17}/>{profile?.coins||0}<small>POP COINS</small></button></section>
-        <section className="library-section v2-library" id="game-library"><div className="section-heading"><div><div className="eyebrow muted">FIND YOUR NEXT OBSESSION</div><h2>Choose your game<span className="heading-period">.</span></h2><p className="page-subtitle">New games, old favorites, and a bonus toolbox.</p></div><div className="library-controls"><label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search 30 games" aria-label="Search games"/></label><label className="filter-select"><span className="sr-only">Filter games by category</span><select value={filter} onChange={event=>setFilter(event.target.value)}>{categories.map(category=><option key={category}>{category}</option>)}</select><ChevronDown size={15}/></label></div></div>
+        <section className="library-section v2-library" id="game-library"><div className="section-heading"><div><div className="eyebrow muted">FIND YOUR NEXT OBSESSION</div><h2>{selectedWorld==='all'?'Choose your game':WORLDS.find(world=>world.id===selectedWorld)?.name}<span className="heading-period">.</span></h2><p className="page-subtitle">New games, old favorites, and a bonus toolbox.</p></div><div className="library-controls"><label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={`Search ${games.length} games`} aria-label="Search games"/></label><label className="filter-select"><span className="sr-only">Filter games by category</span><select value={filter} onChange={event=>setFilter(event.target.value)}>{categories.map(category=><option key={category}>{category}</option>)}</select><ChevronDown size={15}/></label></div></div>
           <div className="library-tools"><button className={`soft-button ${favoritesOnly?'selected-mode':''}`} onClick={()=>setFavoritesOnly(value=>!value)}><Heart size={15}/>{favoritesOnly?'Showing favorites':'Favorites'}</button><span>{filteredGames.length} games</span></div>
           {apiError&&<div className="error-banner"><CircleHelp size={17}/><span>Can’t connect to the game server. <small>{apiError}</small></span><button onClick={()=>void refresh()}>Retry</button></div>}
-          {loading?<div className="loading-state"><LoaderCircle className="spin"/> Loading the games…</div>:filteredGames.length?<><div className="game-grid">{filteredGames.map((game,index)=><GameCard key={game.id} game={game} index={index} favorite={!!profile?.favorite_ids.includes(game.id)} onFavorite={()=>void toggleFavorite(game.id)} onPlay={()=>void play(game)}/>)}</div><div className="bonus-tools"><div><span className="eyebrow muted">BONUS TOOLS</span><h3>Little helpers, outside the leaderboard.</h3><p>Password Generator runs in your browser and never sends the result to the API.</p></div>{bonusTools.map(tool=><GameCard key={tool.id} game={tool} index={30} favorite={false} onFavorite={()=>undefined} onPlay={()=>void play(tool)}/>)}</div></>:<div className="empty-state"><h3>No games found.</h3><p>Try another search or clear a filter.</p><button className="soft-button" onClick={()=>{setSearch('');setFilter('All games');setFavoritesOnly(false)}}>Clear filters</button></div>}
+          {loading?<div className="loading-state"><LoaderCircle className="spin"/> Loading the games…</div>:filteredGames.length?<><div className="game-grid">{filteredGames.map((game,index)=><GameCard key={game.id} game={game} index={index} favorite={!!profile?.favorite_ids.includes(game.id)} onFavorite={()=>void toggleFavorite(game.id)} onPlay={()=>void play(game)}/>)}</div><div className="bonus-tools"><div><span className="eyebrow muted">BONUS TOOLS</span><h3>Little helpers, outside the leaderboard.</h3><p>Password Generator runs in your browser and never sends the result to the API.</p></div>{bonusTools.map(tool=><GameCard key={tool.id} game={tool} index={30} favorite={false} onFavorite={()=>undefined} onPlay={()=>void play(tool)}/>)}</div></>:<div className="empty-state"><h3>No games found.</h3><p>Try another search or clear a filter.</p><button className="soft-button" onClick={()=>{setSearch('');setFilter('All games');setFavoritesOnly(false);setSelectedWorld('all')}}>Clear filters</button></div>}
         </section>
       </>}
       {screen==='leaderboard'&&<section className="content-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> Back to games</button></div><div className="page-title-row"><div><div className="eyebrow muted">SKILL, GAME BY GAME</div><h1 className="page-title">High scores<span className="heading-period">.</span></h1><p className="page-subtitle">Rankings stay within one game so different scoring systems are never compared.</p></div><div className="trophy-illustration"><Trophy size={38}/><span>TOP<br/>PLAYERS</span></div></div><div className="leaderboard-controls"><label className="filter-select leaderboard-filter"><span>Game</span><select value={leaderboardGame} onChange={e=>setLeaderboardGame(e.target.value)}>{games.map(game=><option key={game.id} value={game.id}>{game.name}</option>)}</select><ChevronDown size={15}/></label><label className="filter-select leaderboard-filter"><span>Season</span><select value={leaderboardSeason} onChange={e=>setLeaderboardSeason(e.target.value as typeof leaderboardSeason)}><option value="current">This month</option><option value="all-time">All time</option></select><ChevronDown size={15}/></label></div><div className="leaderboard-card"><div className="table-head"><span>RANK / PLAYER</span><span>GAME</span><span>SCORE</span></div>{scores.length?scores.map((entry,index)=><div className="leader-row" key={`${entry.game_id}-${entry.created_at}-${index}`}><div className="player-cell"><span className={`rank rank-${index+1}`}>{index===0?<Crown size={15}/>:String(index+1).padStart(2,'0')}</span><span className={`leader-avatar hue-${index%5}`}>{entry.player_name.slice(0,1).toUpperCase()}</span><b>{entry.player_name}</b></div><span className="game-label">{games.find(game=>game.id===entry.game_id)?.name||entry.game_id}</span><strong className="score-label">{entry.score.toLocaleString()}<small> PTS</small></strong></div>):<div className="empty-state"><div className="empty-icon"><Trophy/></div><h3>It’s a clean slate.</h3><p>Play {games.find(game=>game.id===leaderboardGame)?.name||'a game'} and set a score.</p><button className="primary-button" onClick={()=>navigate('games')}>Pick a game <ArrowRight size={16}/></button></div>}</div></section>}
