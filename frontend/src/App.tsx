@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleHelp, Clock3, Crown, Gamepad2, Heart, LoaderCircle, Search, Sparkles, Star, Sun, Moon, Trophy, UserRound, Zap, Flame, Coins, CalendarDays, BarChart3, Award, Volume2, VolumeX, Settings as SettingsIcon } from 'lucide-react'
 import { addFavorite, equipCosmetic, getAchievements, getBonusTools, getChallenges, getGames, getProfile, getScores, getShop, postScore, purchaseCosmetic, removeFavorite, startSession, updateProfile, type Achievement, type Challenge, type Cosmetic, type Game, type PlayerProfile, type Score } from './api'
 import type { GameResult } from './games/newGames'
 import { GameCard, GameRenderer } from './games/legacyGames'
+import { playButtonTone, playGameTune, playOutcomeTune } from './audio'
 
 type Screen = 'games' | 'leaderboard' | 'play' | 'dashboard' | 'challenges' | 'achievements' | 'shop' | 'settings'
 const GUEST_KEY = 'pixel-pop-guest-id'
@@ -47,8 +48,9 @@ function App() {
   const [leaderboardGame, setLeaderboardGame] = useState('tic-tac-toe')
   const [leaderboardSeason, setLeaderboardSeason] = useState<'current'|'all-time'>('all-time')
   const [theme, setTheme] = useState<'dark'|'light'>(() => localStorage.getItem('pixel-pop-theme') === 'light' ? 'light' : 'dark')
-  const [soundOn,setSoundOn]=useState(()=>localStorage.getItem('pixel-pop-sound')==='on')
-  const audioRef=useRef<AudioContext|null>(null)
+  const [soundOn,setSoundOn]=useState(()=>localStorage.getItem('pixel-pop-sound')!=='off')
+  const [celebration,setCelebration]=useState(false)
+  const [lastOutcome,setLastOutcome]=useState<'win'|'loss'|'complete'>('complete')
   const sessionRef = useRef<{ id: string; player: string } | null>(null)
   const savingRef = useRef(false)
   const routeRestored = useRef(false)
@@ -71,7 +73,21 @@ function App() {
   useEffect(() => { void refresh() }, [refresh])
   useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('pixel-pop-theme', theme) }, [theme])
   useEffect(() => { document.documentElement.dataset.arcadeTheme = profile?.equipped_cosmetic_id || '' }, [profile?.equipped_cosmetic_id])
-  useEffect(() => { localStorage.setItem('pixel-pop-sound',soundOn?'on':'off');if(!soundOn)return;const playClick=(event:MouseEvent)=>{if(!(event.target instanceof Element)||!event.target.closest('button'))return;const AudioContextConstructor=window.AudioContext;if(!AudioContextConstructor)return;const audio=audioRef.current||(audioRef.current=new AudioContextConstructor());if(audio.state==='suspended')void audio.resume();const oscillator=audio.createOscillator(),gain=audio.createGain();oscillator.type='sine';oscillator.frequency.value=660;gain.gain.setValueAtTime(.028,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.045);oscillator.connect(gain);gain.connect(audio.destination);oscillator.start();oscillator.stop(audio.currentTime+.05)};document.addEventListener('click',playClick);return()=>document.removeEventListener('click',playClick)},[soundOn])
+  useEffect(() => {
+    localStorage.setItem('pixel-pop-sound', soundOn ? 'on' : 'off')
+    if (!soundOn) return
+    const playClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('button')) return
+      playButtonTone()
+    }
+    document.addEventListener('click', playClick)
+    return () => document.removeEventListener('click', playClick)
+  }, [soundOn])
+  useEffect(() => {
+    if (!celebration) return
+    const timer = window.setTimeout(() => setCelebration(false), 3200)
+    return () => window.clearTimeout(timer)
+  }, [celebration])
   useEffect(() => { if (screen === 'leaderboard') void getScores(leaderboardGame,leaderboardSeason).then(setScores).catch(()=>undefined) }, [leaderboardGame, leaderboardSeason, screen])
   useEffect(() => {
     const pop = () => {
@@ -98,6 +114,10 @@ function App() {
   }
   const saveScore = useCallback(async (result: GameResult) => {
     if (!activeGame || savingRef.current) return
+    const outcome = result.outcome || 'complete'
+    setLastOutcome(outcome)
+    if (soundOn) playOutcomeTune(outcome)
+    if (outcome === 'win') setCelebration(true)
     const session = sessionRef.current
     if (!session) { setNotice('This guest session could not be verified. Return to the library and open the game again.'); return }
     savingRef.current = true; setSaving(true); setNotice('')
@@ -113,12 +133,12 @@ function App() {
       catch { setNotice(`${result.message} Saved. Reopen the game to start another round.`) }
     } catch (error) { setNotice(`${result.message} ${error instanceof Error ? error.message : 'Score could not be saved.'}`) }
     finally { savingRef.current = false; setSaving(false) }
-  }, [activeGame, guestId, leaderboardGame, refreshProfile])
+  }, [activeGame, guestId, leaderboardGame, refreshProfile, soundOn])
 
   const play = async (game: Game, pushRoute = true) => {
     const player = name.trim() || 'Player'
     if(game.id==='password-generator') {
-      sessionRef.current=null;setActiveGame(game);setScreen('play');setNotice('')
+      sessionRef.current=null;setActiveGame(game);setScreen('play');setNotice('');if(soundOn)playGameTune(game.id)
       if(pushRoute&&window.location.pathname!==`/tools/${game.id}`)window.history.pushState({},'','/tools/'+game.id)
       return
     }
@@ -126,6 +146,7 @@ function App() {
     try {
       const session = await startSession({ player_name: player, game_id: game.id, guest_id: guestId })
       localStorage.setItem(GUEST_KEY, session.guest_id)
+      if (soundOn) playGameTune(game.id)
       sessionRef.current = { id: session.session_id, player }; setActiveGame(game); setScreen('play'); setNotice('')
       if (pushRoute && window.location.pathname !== `/games/${game.id}`) window.history.pushState({}, '', `/games/${game.id}`)
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not start this game. Please try again.') }
@@ -150,6 +171,8 @@ function App() {
   const filteredGames = games.filter(game => (filter === 'All games' || game.category === filter) && game.name.toLowerCase().includes(search.toLowerCase()) && (!favoritesOnly || profile?.favorite_ids.includes(game.id)))
 
   return <div className="app-shell v2-shell">
+    <AmbientBackdrop />
+    <ConfettiBurst active={celebration} />
     <header className="topbar v2-topbar">
       <button className="brand" onClick={() => navigate('games')} aria-label="Pixel Pop Arcade home"><span className="brand-mark"><Gamepad2 size={22}/></span><span>pixel<span className="brand-accent">pop</span><small>ARCADE UNIVERSE</small></span></button>
       <nav className="main-nav v2-nav" aria-label="Main navigation">
@@ -175,7 +198,7 @@ function App() {
         </section>
       </>}
       {screen==='leaderboard'&&<section className="content-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> Back to games</button></div><div className="page-title-row"><div><div className="eyebrow muted">SKILL, GAME BY GAME</div><h1 className="page-title">High scores<span className="heading-period">.</span></h1><p className="page-subtitle">Rankings stay within one game so different scoring systems are never compared.</p></div><div className="trophy-illustration"><Trophy size={38}/><span>TOP<br/>PLAYERS</span></div></div><div className="leaderboard-controls"><label className="filter-select leaderboard-filter"><span>Game</span><select value={leaderboardGame} onChange={e=>setLeaderboardGame(e.target.value)}>{games.map(game=><option key={game.id} value={game.id}>{game.name}</option>)}</select><ChevronDown size={15}/></label><label className="filter-select leaderboard-filter"><span>Season</span><select value={leaderboardSeason} onChange={e=>setLeaderboardSeason(e.target.value as typeof leaderboardSeason)}><option value="current">This month</option><option value="all-time">All time</option></select><ChevronDown size={15}/></label></div><div className="leaderboard-card"><div className="table-head"><span>RANK / PLAYER</span><span>GAME</span><span>SCORE</span></div>{scores.length?scores.map((entry,index)=><div className="leader-row" key={`${entry.game_id}-${entry.created_at}-${index}`}><div className="player-cell"><span className={`rank rank-${index+1}`}>{index===0?<Crown size={15}/>:String(index+1).padStart(2,'0')}</span><span className={`leader-avatar hue-${index%5}`}>{entry.player_name.slice(0,1).toUpperCase()}</span><b>{entry.player_name}</b></div><span className="game-label">{games.find(game=>game.id===entry.game_id)?.name||entry.game_id}</span><strong className="score-label">{entry.score.toLocaleString()}<small> PTS</small></strong></div>):<div className="empty-state"><div className="empty-icon"><Trophy/></div><h3>It’s a clean slate.</h3><p>Play {games.find(game=>game.id===leaderboardGame)?.name||'a game'} and set a score.</p><button className="primary-button" onClick={()=>navigate('games')}>Pick a game <ArrowRight size={16}/></button></div>}</div></section>}
-      {screen==='play'&&activeGame&&<section className="content-page play-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> All games</button><span className={`category-tag ${activeGame.color}`}>{activeGame.category}</span></div><div className="play-title"><div><div className="eyebrow muted">ARCADE / {activeGame.category.toUpperCase()}</div><h1 className="page-title">{activeGame.name}<span className="heading-period">.</span></h1><p className="page-subtitle">{activeGame.description}</p></div><div className="play-meta"><span><UserRound size={14}/>{activeGame.players}</span><span><Clock3 size={14}/>{activeGame.duration}</span></div></div><div className="game-stage"><GameRenderer game={activeGame} onFinish={saveScore}/></div>{notice&&<div className="result-banner"><span><Sparkles size={17}/>{notice}</span>{saving&&<LoaderCircle size={16} className="spin"/>}</div>}<div className="play-tip"><CircleHelp size={15}/><span>Guest progress is saved to this browser profile. XP and PopCoins are earned by the arcade server.</span></div></section>}
+      {screen==='play'&&activeGame&&<section className="content-page play-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> All games</button><span className={`category-tag ${activeGame.color}`}>{activeGame.category}</span></div><div className="play-title"><div><div className="eyebrow muted">ARCADE / {activeGame.category.toUpperCase()}</div><h1 className="page-title">{activeGame.name}<span className="heading-period">.</span></h1><p className="page-subtitle">{activeGame.description}</p></div><div className="play-meta"><span><UserRound size={14}/>{activeGame.players}</span><span><Clock3 size={14}/>{activeGame.duration}</span></div></div><div className="game-stage"><GameRenderer game={activeGame} onFinish={saveScore}/></div>{notice&&<div className={`result-banner outcome-${lastOutcome}`}><span><Sparkles size={17}/>{notice}</span>{saving&&<LoaderCircle size={16} className="spin"/>}</div>}<div className="play-tip"><CircleHelp size={15}/><span>Guest progress is saved to this browser profile. XP and PopCoins are earned by the arcade server.</span></div></section>}
       {screen==='dashboard'&&<Dashboard profile={profile} games={games} achievements={achievements} onBrowse={()=>navigate('games')} onAchievements={()=>navigate('achievements')}/>}
       {screen==='challenges'&&<Challenges challenges={challenges} profile={profile} onBrowse={()=>navigate('games')}/>}
       {screen==='achievements'&&<Achievements achievements={achievements} profile={profile}/>}
@@ -200,6 +223,32 @@ function Achievements({achievements,profile}:{achievements:Achievement[];profile
 function AchievementTile({achievement,unlocked}:{achievement:Achievement;unlocked:boolean}){return <article className={`achievement-tile ${unlocked?'unlocked':''}`}><span className="achievement-icon"><Award size={19}/></span><div><b>{achievement.name}</b><p>{achievement.description}</p></div><span className="achievement-state">{unlocked?'✓':'LOCKED'}</span></article>}
 function Shop({items,profile,onBuy,onEquip}:{items:Cosmetic[];profile:PlayerProfile|null;onBuy:(id:string)=>void;onEquip:(id:string)=>void}){return <section className="content-page v2-page"><div className="eyebrow muted">EARNED IN THE ARCADE · NEVER FOR SALE</div><h1 className="page-title">The Pop Shop<span className="heading-period">.</span></h1><p className="page-subtitle">Trade game-earned PopCoins for a little personality. No real-money purchases.</p><div className="shop-balance"><Coins/>{profile?.coins||0}<span>PopCoins available</span></div><div className="shop-grid">{items.map(item=>{const owned=profile?.inventory_ids.includes(item.id)||false;const equipped=profile?.equipped_cosmetic_id===item.id;return <article className="shop-item" key={item.id}><div className="cosmetic-preview" style={{'--cosmetic-color':item.color} as React.CSSProperties}><span>{item.type==='Theme'?'✦':item.type==='Avatar frame'?'◉':'✧'}</span></div><small>{item.type}</small><h3>{item.name}</h3>{owned?<button className="soft-button" disabled={equipped} onClick={()=>onEquip(item.id)}>{equipped?'Equipped':'Equip'}</button>:<button className="soft-button" disabled={!profile||profile.coins<item.price} onClick={()=>onBuy(item.id)}><Coins size={14}/>{item.price} coins</button>}</article>})}</div></section>}
 
-function SettingsPage({theme,soundOn,onTheme,onSound,onBrowse}:{theme:'dark'|'light';soundOn:boolean;onTheme:(value:'dark'|'light')=>void;onSound:(value:boolean|((current:boolean)=>boolean))=>void;onBrowse:()=>void}){return <section className="content-page v2-page"><div className="eyebrow muted">MAKE THE ARCADE YOURS</div><h1 className="page-title">Settings<span className="heading-period">.</span></h1><p className="page-subtitle">Appearance and sound preferences are stored in this browser.</p><div className="settings-list"><div className="settings-row"><div><b>Color theme</b><p>Choose the look that feels easiest on your eyes.</p></div><div className="segmented-control"><button className={theme==='dark'?'selected-mode':''} onClick={()=>onTheme('dark')}><Moon size={15}/> Dark</button><button className={theme==='light'?'selected-mode':''} onClick={()=>onTheme('light')}><Sun size={15}/> Light</button></div></div><div className="settings-row"><div><b>Arcade sounds</b><p>Short, soft tones play when you press buttons. Off by default.</p></div><button className={`soft-button ${soundOn?'selected-mode':''}`} onClick={()=>onSound(value=>!value)}>{soundOn?<><Volume2 size={15}/> Sound on</>:<><VolumeX size={15}/> Sound off</>}</button></div><div className="settings-row"><div><b>Guest profile</b><p>Progress belongs to a random guest ID saved in local browser storage. Clearing site data can make this profile inaccessible. Account sign-in is not configured yet.</p></div><span className="guest-badge">GUEST</span></div><div className="settings-row"><div><b>Motion</b><p>Animations respect your device’s reduced-motion accessibility setting.</p></div><span className="guest-badge">SYSTEM</span></div></div><button className="primary-button" onClick={onBrowse}>Back to the arcade <ArrowRight size={16}/></button></section>}
+function SettingsPage({theme,soundOn,onTheme,onSound,onBrowse}:{theme:'dark'|'light';soundOn:boolean;onTheme:(value:'dark'|'light')=>void;onSound:(value:boolean|((current:boolean)=>boolean))=>void;onBrowse:()=>void}){return <section className="content-page v2-page"><div className="eyebrow muted">MAKE THE ARCADE YOURS</div><h1 className="page-title">Settings<span className="heading-period">.</span></h1><p className="page-subtitle">Appearance and sound preferences are stored in this browser.</p><div className="settings-list"><div className="settings-row"><div><b>Color theme</b><p>Choose the look that feels easiest on your eyes.</p></div><div className="segmented-control"><button className={theme==='dark'?'selected-mode':''} onClick={()=>onTheme('dark')}><Moon size={15}/> Dark</button><button className={theme==='light'?'selected-mode':''} onClick={()=>onTheme('light')}><Sun size={15}/> Light</button></div></div><div className="settings-row"><div><b>Arcade sounds</b><p>Each game has its own start tune, with shared win and loss sounds. Mute anytime.</p></div><button className={`soft-button ${soundOn?'selected-mode':''}`} onClick={()=>onSound(value=>!value)}>{soundOn?<><Volume2 size={15}/> Sound on</>:<><VolumeX size={15}/> Sound off</>}</button></div><div className="settings-row"><div><b>Guest profile</b><p>Progress belongs to a random guest ID saved in local browser storage. Clearing site data can make this profile inaccessible. Account sign-in is not configured yet.</p></div><span className="guest-badge">GUEST</span></div><div className="settings-row"><div><b>Motion</b><p>Animations respect your device’s reduced-motion accessibility setting.</p></div><span className="guest-badge">SYSTEM</span></div></div><button className="primary-button" onClick={onBrowse}>Back to the arcade <ArrowRight size={16}/></button></section>}
+
+const ambientIcons = ['✦', '♡', '✨', '💖', '✧', '🎮', '🌟', '🪄', '♡', '⭐', '🦋', '✦', '💫', '🎀', '✨', '💖', '🌙', '✧', '🪄', '♡']
+const confettiColors = ['#ff8fb3', '#ffd76a', '#70e0bd', '#a78bfa', '#82b9ff', '#fff0a8']
+
+function AmbientBackdrop() {
+  return <div className="ambient-backdrop" aria-hidden="true">{ambientIcons.map((icon, index) => <span key={index} style={{
+    '--particle-left': `${(index * 47 + 7) % 100}%`,
+    '--particle-size': `${13 + (index * 7) % 15}px`,
+    '--particle-duration': `${19 + (index * 5) % 17}s`,
+    '--particle-delay': `${-((index * 11) % 31)}s`,
+    '--particle-drift': `${(index * 29) % 90 - 45}px`,
+    '--particle-opacity': `${0.16 + (index % 4) * 0.07}`,
+  } as CSSProperties}>{icon}</span>)}</div>
+}
+
+function ConfettiBurst({ active }: { active: boolean }) {
+  if (!active) return null
+  return <div className="confetti-burst" aria-hidden="true">{Array.from({ length: 48 }, (_, index) => <i key={index} style={{
+    '--confetti-left': `${(index * 61 + 3) % 100}%`,
+    '--confetti-delay': `${-((index * 7) % 18) / 10}s`,
+    '--confetti-duration': `${2.2 + (index % 7) * 0.16}s`,
+    '--confetti-drift': `${(index * 43) % 190 - 95}px`,
+    '--confetti-color': confettiColors[index % confettiColors.length],
+    '--confetti-shape': index % 3 === 0 ? '50%' : '2px',
+  } as CSSProperties} />)}</div>
+}
 
 export default App
