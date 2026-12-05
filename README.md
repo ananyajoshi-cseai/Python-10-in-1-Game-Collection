@@ -16,6 +16,7 @@
   <p>
     <a href="https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/ananyajoshi-cseai/Python-10-in-1-Game-Collection?style=flat-square&logo=github" /></a>
     <a href="https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/ananyajoshi-cseai/Python-10-in-1-Game-Collection?style=flat-square&logo=github" /></a>
+    <a href="https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection/actions/workflows/ci.yml"><img alt="Arcade CI" src="https://github.com/ananyajoshi-cseai/Python-10-in-1-Game-Collection/actions/workflows/ci.yml/badge.svg" /></a>
     <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/ananyajoshi-cseai/Python-10-in-1-Game-Collection?style=flat-square" /></a>
   </p>
 </div>
@@ -47,7 +48,7 @@ Pixel Pop Arcade is the browser edition of my original Python 10-in-1 Game Colle
 - **Scores:** SQLite for local development; PostgreSQL through `DATABASE_URL` for durable hosted leaderboards
 - **Hosting:** Vercel-ready, with the frontend and API served from one origin
 
-Nicknames stay in the browser and no account is required. Scores are submitted by the client and are not verified against an authenticated player.
+Nicknames stay in the browser and no account is required. Each game now starts a one-use server-side play session; the API checks that the score matches the session's player and game, enforces per-game score bounds, and rejects duplicate submissions. This is a useful integrity layer for guest play, but it does not replay or independently verify every move. Account-backed profiles and deeper validation are part of the V2 roadmap.
 
 ## Deploy on Vercel
 
@@ -92,9 +93,26 @@ Open the Vite URL printed in the terminal (usually `http://localhost:5173`). Dev
 | --- | --- | --- |
 | `GET` | `/api/health` | Check whether the API is running and which storage backend it uses |
 | `GET` | `/api/games` | Read the 15-game catalog |
+| `POST` | `/api/sessions` | Start a play session (`player_name`, `game_id`) |
 | `GET` | `/api/leaderboard?limit=25` | Read the overall high scores |
 | `GET` | `/api/leaderboard?game_id=memory-match` | Read scores for one game |
-| `POST` | `/api/scores` | Save a score (`player_name`, `game_id`, `score`) |
+| `POST` | `/api/scores` | Complete a session and save a score (`session_id`, `player_name`, `game_id`, `score`) |
+
+## Development checks
+
+Run the API checks from the repository root after creating and activating the API virtual environment:
+
+```bash
+cd api
+python -m venv .venv
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+cd ..
+python -m pytest -q
+```
+
+Build the frontend with `cd frontend && npm ci && npm run build`. GitHub Actions runs both checks on pull requests.
 
 ## Original CLI version
 

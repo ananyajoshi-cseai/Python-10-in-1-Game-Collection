@@ -1,4 +1,4 @@
-"""Small REST API for Pixel Pop Arcade scores."""
+"""REST API for the Pixel Pop Arcade catalog, play sessions, and scores."""
 from __future__ import annotations
 
 import os
@@ -7,10 +7,11 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
@@ -38,6 +39,23 @@ GAMES = [
     {"id": "connect-four", "name": "Connect Four", "category": "Strategy", "description": "Drop tokens and connect four before the arcade bot does.", "icon": "grid-3x3", "color": "yellow", "players": "1 player", "duration": "2–4 min"},
 ]
 GAME_IDS = {game["id"] for game in GAMES}
+GAME_SCORE_LIMITS = {
+    "tic-tac-toe": 1_000,
+    "memory-match": 2_000,
+    "quick-math": 2_000,
+    "reaction-tap": 5_000,
+    "blackjack": 1_200,
+    "dice-rolling": 10_000,
+    "mad-libs": 500,
+    "magic-8-ball": 100,
+    "password-generator": 3_200,
+    "pet-simulator": 1_000,
+    "quiz": 1_000,
+    "random-number": 1_050,
+    "rock-paper-scissors": 900,
+    "word-scramble": 700,
+    "connect-four": 1_000,
+}
 
 
 def connect() -> sqlite3.Connection:
@@ -60,9 +78,31 @@ def initialize_database() -> None:
             player_name TEXT NOT NULL,
             game_id TEXT NOT NULL,
             score INTEGER NOT NULL CHECK(score >= 0),
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            session_id TEXT
+        )""")
+        # V1 already has a scores table. Add the nullable link in place so its
+        # leaderboard history survives the V2 session rollout.
+        if DATABASE_URL:
+            column = db.execute(
+                "SELECT 1 FROM information_schema.columns WHERE table_name = 'scores' AND column_name = 'session_id'"
+            ).fetchone()
+            if not column:
+                db.execute("ALTER TABLE scores ADD COLUMN session_id TEXT")
+        else:
+            columns = {row[1] for row in db.execute("PRAGMA table_info(scores)").fetchall()}
+            if "session_id" not in columns:
+                db.execute("ALTER TABLE scores ADD COLUMN session_id TEXT")
+        db.execute("""CREATE TABLE IF NOT EXISTS game_sessions (
+            id TEXT PRIMARY KEY,
+            player_name TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            started_at TEXT NOT NULL,
+            completed_at TEXT
         )""")
         db.execute("CREATE INDEX IF NOT EXISTS idx_scores_game_score ON scores(game_id, score DESC)")
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_scores_session ON scores(session_id)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_sessions_player_started ON game_sessions(player_name, started_at DESC)")
 
 
 @asynccontextmanager
@@ -81,9 +121,15 @@ origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localh
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 class ScoreCreate(BaseModel):
-    player_name: Annotated[str, Field(min_length=1, max_length=20, strip_whitespace=True)]
+    player_name: Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
     game_id: str
     score: Annotated[int, Field(ge=0, le=100_000)]
+    session_id: UUID
+
+
+class SessionCreate(BaseModel):
+    player_name: Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
+    game_id: str
 
 
 @app.get("/api/health")
@@ -94,6 +140,24 @@ def health() -> dict[str, str]:
 @app.get("/api/games")
 def list_games() -> list[dict[str, str]]:
     return GAMES
+
+
+@app.post("/api/sessions", status_code=201)
+def start_session(payload: SessionCreate) -> dict[str, str]:
+    if payload.game_id not in GAME_IDS:
+        raise HTTPException(status_code=404, detail="Game not found")
+    name = " ".join(payload.player_name.split())
+    if not name:
+        raise HTTPException(status_code=422, detail="Player name cannot be blank")
+    session_id = str(uuid4())
+    started_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    with connect() as db:
+        placeholder = "%s" if DATABASE_URL else "?"
+        db.execute(
+            f"INSERT INTO game_sessions(id, player_name, game_id, started_at) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder})",
+            (session_id, name, payload.game_id, started_at),
+        )
+    return {"session_id": session_id, "game_id": payload.game_id, "started_at": started_at}
 
 
 @app.get("/api/leaderboard")
@@ -121,10 +185,40 @@ def submit_score(payload: ScoreCreate) -> dict[str, object]:
     if not name:
         raise HTTPException(status_code=422, detail="Player name cannot be blank")
     created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    session_id = str(payload.session_id)
+    placeholder = "%s" if DATABASE_URL else "?"
     with connect() as db:
-        placeholder = "%s" if DATABASE_URL else "?"
-        insert_sql = f"INSERT INTO scores(player_name, game_id, score, created_at) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder})"
-        values = (name, payload.game_id, payload.score, created_at)
+        session = db.execute(
+            f"SELECT player_name, game_id, started_at, completed_at FROM game_sessions WHERE id = {placeholder}",
+            (session_id,),
+        ).fetchone()
+        if not session:
+            raise HTTPException(status_code=404, detail="Play session not found")
+        if session["completed_at"]:
+            raise HTTPException(status_code=409, detail="Play session has already been submitted")
+        if session["game_id"] != payload.game_id or session["player_name"] != name:
+            raise HTTPException(status_code=409, detail="Score does not match its play session")
+        if payload.score > GAME_SCORE_LIMITS[payload.game_id]:
+            raise HTTPException(status_code=422, detail="Score exceeds this game's maximum")
+
+        try:
+            started_at = datetime.fromisoformat(session["started_at"])
+            elapsed_seconds = (datetime.now(timezone.utc) - started_at).total_seconds()
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=409, detail="Play session timestamp is invalid") from None
+        if elapsed_seconds < 0 or elapsed_seconds > 24 * 60 * 60:
+            raise HTTPException(status_code=409, detail="Play session has expired")
+
+        # Mark the session complete and insert its score in the same database
+        # transaction. The unique session_id also prevents duplicate scores.
+        update = db.execute(
+            f"UPDATE game_sessions SET completed_at = {placeholder} WHERE id = {placeholder} AND completed_at IS NULL",
+            (created_at, session_id),
+        )
+        if update.rowcount != 1:
+            raise HTTPException(status_code=409, detail="Play session has already been submitted")
+        insert_sql = f"INSERT INTO scores(player_name, game_id, score, created_at, session_id) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder}, {placeholder})"
+        values = (name, payload.game_id, payload.score, created_at, session_id)
         if DATABASE_URL:
             row = db.execute(
                 insert_sql + " RETURNING player_name, game_id, score, created_at",
