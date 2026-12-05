@@ -1,7 +1,7 @@
 {
   "name": "game-arcade-frontend",
   "private": true,
-  "version": "2.5.0",
+  "version": "3.0.0-beta.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "chess.js": "^1.4.0",
     "lucide-react": "0.468.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"

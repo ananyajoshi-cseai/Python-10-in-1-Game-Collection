@@ -31,6 +31,16 @@ GAMES = [
     {"id": "typing-speed", "name": "Typing Speed Test", "category": "Word", "description": "Type a short passage and see your speed and accuracy.", "icon": "zap", "color": "blue", "players": "1 player", "duration": "1 min"},
     {"id": "sliding-puzzle", "name": "Sliding Tile Puzzle", "category": "Puzzle", "description": "Slide numbered tiles into order from a solvable shuffled board.", "icon": "grid-3x3", "color": "pink", "players": "1 player", "duration": "2–6 min"},
     {"id": "asteroid-dash", "name": "Asteroid Dash", "category": "Arcade", "description": "Dodge the asteroid field for as long as you can.", "icon": "gamepad-2", "color": "yellow", "players": "1 player", "duration": "1–3 min"},
+    {"id": "chess", "name": "Chess", "category": "Strategy", "description": "Play a local pass-and-play chess match in Battle Arena.", "icon": "grid-3x3", "color": "coral", "players": "2 players", "duration": "5–20 min"},
+    {"id": "checkers", "name": "Checkers", "category": "Strategy", "description": "Take turns across the checkerboard in a local match.", "icon": "grid-3x3", "color": "coral", "players": "2 players", "duration": "3–10 min"},
+    {"id": "space-invaders", "name": "Space Invaders", "category": "Arcade", "description": "Move your ship and clear three waves of alien invaders.", "icon": "gamepad-2", "color": "purple", "players": "1 player", "duration": "2–5 min"},
+    {"id": "pixel-maze-chase", "name": "Pixel Maze Chase", "category": "Arcade", "description": "Collect every dot in a compact neon maze.", "icon": "gamepad-2", "color": "purple", "players": "1 player", "duration": "2–4 min"},
+    {"id": "bubble-shooter", "name": "Bubble Shooter", "category": "Arcade", "description": "Clear color groups and pop every bubble.", "icon": "zap", "color": "pink", "players": "1 player", "duration": "1–3 min"},
+    {"id": "fruit-slice", "name": "Fruit Slice", "category": "Reflex", "description": "Slice falling fruit before it escapes the screen.", "icon": "mouse-pointer-2", "color": "mint", "players": "1 player", "duration": "1 min"},
+    {"id": "ludo", "name": "Ludo", "category": "Board", "description": "Race around the board in a local two-player match.", "icon": "grid-3x3", "color": "yellow", "players": "2 players", "duration": "5–15 min"},
+    {"id": "solitaire", "name": "Solitaire", "category": "Cards", "description": "Draw cards and build a foundation in this solo card game.", "icon": "brain", "color": "mint", "players": "1 player", "duration": "3–10 min"},
+    {"id": "nonogram", "name": "Nonogram", "category": "Logic", "description": "Use the clues to reveal a tiny pixel heart.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2–5 min"},
+    {"id": "beat-rush", "name": "Beat Rush", "category": "Music", "description": "Follow the neon lanes and tap each beat in time.", "icon": "zap", "color": "blue", "players": "1 player", "duration": "1–2 min"},
 ]
 
 GAME_IDS = {game["id"] for game in GAMES}
@@ -45,7 +55,10 @@ GAME_SCORE_LIMITS = {
     "wordle": 1_000, "hangman": 1_000, "brick-breaker": 5_000,
     "pong": 1_000, "maze-runner": 2_000, "simon-says": 3_000,
     "whack-a-mole": 5_000, "typing-speed": 3_000, "sliding-puzzle": 2_000,
-    "asteroid-dash": 5_000,
+    "asteroid-dash": 5_000, "chess": 1_000, "checkers": 1_000,
+    "space-invaders": 3_000, "pixel-maze-chase": 2_000, "bubble-shooter": 1_500,
+    "fruit-slice": 3_000, "ludo": 1_000, "solitaire": 1_500,
+    "nonogram": 1_500, "beat-rush": 2_000,
 }
 
 BONUS_TOOLS = [
@@ -61,7 +74,7 @@ ACHIEVEMENTS = [
     {"id": "curious-five", "name": "Curious Five", "description": "Try five different games.", "metric": "games", "threshold": 5, "icon": "compass"},
     {"id": "curious-ten", "name": "Curious Ten", "description": "Try 10 different games.", "metric": "games", "threshold": 10, "icon": "map"},
     {"id": "arcade-explorer", "name": "Arcade Explorer", "description": "Try 15 different games.", "metric": "games", "threshold": 15, "icon": "telescope"},
-    {"id": "completionist", "name": "Completionist", "description": "Play all 30 games.", "metric": "games", "threshold": 30, "icon": "crown"},
+    {"id": "completionist", "name": "Completionist", "description": "Play all 40 games.", "metric": "games", "threshold": 40, "icon": "crown"},
     {"id": "category-hopper", "name": "Category Hopper", "description": "Play games from five categories.", "metric": "categories", "threshold": 5, "icon": "shapes"},
     {"id": "coin-pouch", "name": "Coin Pouch", "description": "Earn 100 PopCoins.", "metric": "coins_earned", "threshold": 100, "icon": "coins"},
     {"id": "coin-collector", "name": "Coin Collector", "description": "Earn 500 PopCoins.", "metric": "coins_earned", "threshold": 500, "icon": "badge-dollar-sign"},
@@ -95,6 +108,35 @@ ACHIEVEMENTS = [
     {"id": "shop-starter", "name": "Fresh Look", "description": "Purchase your first cosmetic.", "metric": "cosmetics", "threshold": 1, "icon": "sparkles"},
 ]
 
+WORLD_GAME_IDS = {
+    "arcade-city": {"snake", "pong", "falling-blocks", "brick-breaker", "flappy-pixel", "whack-a-mole", "reaction-tap", "bubble-shooter", "fruit-slice"},
+    "puzzle-planet": {"2048", "minesweeper", "sudoku", "sliding-puzzle", "maze-runner", "random-number", "word-scramble", "wordle", "hangman", "pixel-maze-chase", "nonogram"},
+    "brain-lab": {"memory-match", "quick-math", "quiz", "typing-speed", "simon-says", "beat-rush", "solitaire"},
+    "cozy-corner": {"pet-simulator", "mad-libs", "magic-8-ball", "dice-rolling"},
+    "battle-arena": {"tic-tac-toe", "connect-four", "blackjack", "rock-paper-scissors", "chess", "checkers", "ludo"},
+    "space-zone": {"asteroid-dash", "space-invaders"},
+}
+ACHIEVEMENTS.extend(
+    {"id": f"game-master-{game['id']}", "name": f"{game['name']} Rookie", "description": f"Finish a round of {game['name']}.", "metric": f"game:{game['id']}", "threshold": 1, "icon": game["icon"]}
+    for game in GAMES
+)
+ACHIEVEMENTS.extend(
+    {"id": f"world-master-{world_id}", "name": f"{world_id.replace('-', ' ').title()} Master", "description": f"Finish a game from every activity in {world_id.replace('-', ' ').title()}.", "metric": f"world:{world_id}", "threshold": len(game_ids), "icon": "map"}
+    for world_id, game_ids in WORLD_GAME_IDS.items()
+)
+ACHIEVEMENTS.extend([
+    {"id": f"arcade-marathon-{plays}", "name": f"Marathon {plays}", "description": f"Finish {plays} arcade rounds.", "metric": "plays", "threshold": plays, "icon": "flame"}
+    for plays in (150, 200, 250, 300, 400, 500)
+])
+ACHIEVEMENTS.extend([
+    {"id": f"coin-vault-{coins}", "name": f"Coin Vault {coins}", "description": f"Earn {coins} PopCoins.", "metric": "coins_earned", "threshold": coins, "icon": "coins"}
+    for coins in (1000, 2500, 5000, 10000)
+])
+ACHIEVEMENTS.extend([
+    {"id": f"steady-player-{days}", "name": f"Steady Player {days}", "description": f"Play on {days} different days.", "metric": "active_days", "threshold": days, "icon": "calendar-days"}
+    for days in (14, 30, 60, 100)
+])
+
 CHALLENGE_TEMPLATES = {
     "daily": {"name": "Three-Game Shuffle", "description": "Finish three different games today.", "target": 3, "reward_xp": 150, "reward_coins": 25},
     "weekly": {"name": "Arcade Adventurer", "description": "Finish ten games this week.", "target": 10, "reward_xp": 300, "reward_coins": 60},
@@ -106,4 +148,13 @@ COSMETICS = [
     {"id": "theme-mint", "name": "Mint Arcade", "type": "Theme", "price": 120, "color": "#73dfbd"},
     {"id": "theme-sunset", "name": "Pixel Sunset", "type": "Theme", "price": 160, "color": "#ffad70"},
     {"id": "title-stargazer", "name": "Stargazer title", "type": "Profile title", "price": 200, "color": "#f7d774"},
+    {"id": "mascot-poppy", "name": "Poppy Companion", "type": "Mascot", "price": 240, "color": "#ff8fb3"},
+    {"id": "mascot-orbit", "name": "Orbit Buddy", "type": "Mascot", "price": 220, "color": "#82b9ff"},
+    {"id": "accessory-starry-crown", "name": "Starry Crown", "type": "Avatar accessory", "price": 180, "color": "#f7d774"},
+    {"id": "accessory-rainbow-trail", "name": "Rainbow Trail", "type": "Avatar accessory", "price": 260, "color": "#ff8fb3"},
+    {"id": "title-world-walker", "name": "World Walker", "type": "Profile title", "price": 300, "color": "#a78bfa"},
+    {"id": "victory-stars", "name": "Starburst Finish", "type": "Victory effect", "price": 240, "color": "#f7d774"},
+    {"id": "victory-rainbow", "name": "Rainbow Pop", "type": "Victory effect", "price": 300, "color": "#ff8fb3"},
+    {"id": "theme-space-zone", "name": "Space Zone Theme", "type": "Theme", "price": 320, "color": "#a78bfa"},
+    {"id": "theme-cozy-corner", "name": "Cozy Corner Theme", "type": "Theme", "price": 320, "color": "#ff8fb3"},
 ]

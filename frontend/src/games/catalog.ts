@@ -300,7 +300,17 @@ export const GAMES: Game[] = [
     "color": "yellow",
     "players": "1 player",
     "duration": "1–3 min"
-  }
+  },
+  { "id": "chess", "name": "Chess", "category": "Strategy", "description": "Play a local pass-and-play chess match in Battle Arena.", "icon": "grid-3x3", "color": "coral", "players": "2 players", "duration": "5–20 min" },
+  { "id": "checkers", "name": "Checkers", "category": "Strategy", "description": "Take turns across the checkerboard in a local match.", "icon": "grid-3x3", "color": "coral", "players": "2 players", "duration": "3–10 min" },
+  { "id": "space-invaders", "name": "Space Invaders", "category": "Arcade", "description": "Move your ship and clear three waves of alien invaders.", "icon": "gamepad-2", "color": "purple", "players": "1 player", "duration": "2–5 min" },
+  { "id": "pixel-maze-chase", "name": "Pixel Maze Chase", "category": "Arcade", "description": "Collect every dot in a compact neon maze.", "icon": "gamepad-2", "color": "purple", "players": "1 player", "duration": "2–4 min" },
+  { "id": "bubble-shooter", "name": "Bubble Shooter", "category": "Arcade", "description": "Clear color groups and pop every bubble.", "icon": "zap", "color": "pink", "players": "1 player", "duration": "1–3 min" },
+  { "id": "fruit-slice", "name": "Fruit Slice", "category": "Reflex", "description": "Slice falling fruit before it escapes the screen.", "icon": "mouse-pointer-2", "color": "mint", "players": "1 player", "duration": "1 min" },
+  { "id": "ludo", "name": "Ludo", "category": "Board", "description": "Race around the board in a local two-player match.", "icon": "grid-3x3", "color": "yellow", "players": "2 players", "duration": "5–15 min" },
+  { "id": "solitaire", "name": "Solitaire", "category": "Cards", "description": "Draw cards and build a foundation in this solo card game.", "icon": "brain", "color": "mint", "players": "1 player", "duration": "3–10 min" },
+  { "id": "nonogram", "name": "Nonogram", "category": "Logic", "description": "Use the clues to reveal a tiny pixel heart.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2–5 min" },
+  { "id": "beat-rush", "name": "Beat Rush", "category": "Music", "description": "Follow the neon lanes and tap each beat in time.", "icon": "zap", "color": "blue", "players": "1 player", "duration": "1–2 min" }
 ]
 
 export const BONUS_TOOLS: Game[] = [
