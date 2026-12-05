@@ -4,11 +4,20 @@ import type { Game } from '../api'
 import { BonusTool, NewGame, type GameResult } from './newGames'
 
 const iconMap = { 'grid-3x3': Grid3X3, brain: Brain, zap: Zap, 'mouse-pointer-2': MousePointer2, 'gamepad-2': Gamepad2 }
+const gameArt: Record<string, string> = {
+  'tic-tac-toe': '⭕', 'memory-match': '🧠', 'quick-math': '➗', 'reaction-tap': '⚡', blackjack: '🃏',
+  'dice-rolling': '🎲', 'mad-libs': '✍️', 'magic-8-ball': '🎱', 'pet-simulator': '🐾', quiz: '🧩',
+  'random-number': '🔢', 'rock-paper-scissors': '✊', 'word-scramble': '🔤', 'connect-four': '🔴',
+  snake: '🐍', '2048': '🔢', 'falling-blocks': '🧱', 'flappy-pixel': '🐦', minesweeper: '💣',
+  sudoku: '🔢', wordle: '🟩', hangman: '🪢', 'brick-breaker': '🧱', pong: '🏓', 'maze-runner': '🧭',
+  'simon-says': '🎨', 'whack-a-mole': '🔨', 'typing-speed': '⌨️', 'sliding-puzzle': '🧩',
+  'asteroid-dash': '☄️', 'password-generator': '🔐',
+}
 const V2_GAME_IDS = new Set(['snake','2048','falling-blocks','flappy-pixel','minesweeper','sudoku','wordle','hangman','brick-breaker','pong','maze-runner','simon-says','whack-a-mole','typing-speed','sliding-puzzle','asteroid-dash'])
 
 export function GameCard({ game, index, favorite, onFavorite, onPlay }: { game: Game; index: number; favorite: boolean; onFavorite: () => void; onPlay: () => void }) {
   const Icon = iconMap[game.icon as keyof typeof iconMap] || Gamepad2
-  return <article className={`game-card card-${game.color}`}><div className="card-top"><span className="game-icon"><Icon size={22}/></span><span className="game-number">{String(index+1).padStart(2,'0')}</span><button className={`favorite-button ${favorite?'is-favorite':''}`} onClick={onFavorite} aria-label={`${favorite?'Remove':'Add'} ${game.name} ${favorite?'from':'to'} favorites`}><Heart size={16} fill={favorite?'currentColor':'none'}/></button></div><div className="card-content"><span className={`category-tag ${game.color}`}>{game.category}</span><h3>{game.name}</h3><p>{game.description}</p></div><div className="card-bottom"><span><UserRound size={13}/>{game.players}</span><span><Clock3 size={13}/>{game.duration}</span><button className="play-button" onClick={onPlay} aria-label={`Play ${game.name}`}><ArrowRight size={18}/></button></div></article>
+  return <article className={`game-card card-${game.color}`}><div className="card-top"><span className="game-icon" aria-hidden="true">{gameArt[game.id] || <Icon size={22}/>}</span><span className="game-number">{String(index+1).padStart(2,'0')}</span><button className={`favorite-button ${favorite?'is-favorite':''}`} onClick={onFavorite} aria-label={`${favorite?'Remove':'Add'} ${game.name} ${favorite?'from':'to'} favorites`}><Heart size={16} fill={favorite?'currentColor':'none'}/></button></div><div className="card-content"><span className={`category-tag ${game.color}`}>{game.category}</span><h3>{game.name}</h3><p>{game.description}</p></div><div className="card-bottom"><span><UserRound size={13}/>{game.players}</span><span><Clock3 size={13}/>{game.duration}</span><button className="play-button" onClick={onPlay} aria-label={`Play ${game.name}`}><ArrowRight size={18}/></button></div></article>
 }
 
 function GamePanel({ title, subtitle, children, onRestart }: { title: string; subtitle: string; children: ReactNode; onRestart: () => void }) {
