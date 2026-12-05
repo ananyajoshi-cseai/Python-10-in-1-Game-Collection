@@ -55,7 +55,7 @@ def initialize_database() -> None:
         # V1 already has a scores table. Add the nullable link in place so its
         # leaderboard history survives the V2 session rollout.
         if DATABASE_URL:
-            columns = {row[0] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'scores'").fetchall()}
+            columns = {row["column_name"] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'scores'").fetchall()}
             if "session_id" not in columns:
                 db.execute("ALTER TABLE scores ADD COLUMN session_id TEXT")
             if "guest_id" not in columns:
@@ -75,7 +75,7 @@ def initialize_database() -> None:
             completed_at TEXT
         )""")
         if DATABASE_URL:
-            session_columns = {row[0] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'game_sessions'").fetchall()}
+            session_columns = {row["column_name"] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'game_sessions'").fetchall()}
         else:
             session_columns = {row[1] for row in db.execute("PRAGMA table_info(game_sessions)").fetchall()}
         if "guest_id" not in session_columns:
@@ -90,7 +90,7 @@ def initialize_database() -> None:
             created_at TEXT NOT NULL,
             last_active TEXT NOT NULL
         )""")
-        profile_columns = ({row[0] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'guest_profiles'").fetchall()} if DATABASE_URL else {row[1] for row in db.execute("PRAGMA table_info(guest_profiles)").fetchall()})
+        profile_columns = ({row["column_name"] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'guest_profiles'").fetchall()} if DATABASE_URL else {row[1] for row in db.execute("PRAGMA table_info(guest_profiles)").fetchall()})
         if "equipped_cosmetic_id" not in profile_columns:
             db.execute("ALTER TABLE guest_profiles ADD COLUMN equipped_cosmetic_id TEXT")
         db.execute("""CREATE TABLE IF NOT EXISTS player_game_stats (
