@@ -1,4 +1,352 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×NûÝ:-jZ.¶›­–)Þ³R""%$U5B’f÷"F†R—†VÂ÷&6FR6FÆörÂÆ’6W76–öç2ÂæB66÷&W2â"" ¦g&öÒõögWGW&Uõò–×÷'Bææ÷FF–öç0 ¦–×÷'B÷0¦–×÷'B7Æ—FS0¦g&öÒ6öçFW‡FÆ–"–×÷'B7–æ66öçFW‡FÖævW ¦g&öÒFFWF–ÖR–×÷'BFFWF–ÖRÂF–ÖVFVÇFÂF–ÖW¦öæP¦g&öÒF†Æ–"–×÷'BF€¦g&öÒG—–ær–×÷'Bææ÷FFVBÂÆ—FW&À¦g&öÒWV–B–×÷'BUT”BÂWV–C@ ¦g&öÒf7F’–×÷'Bf7D’Â…EEW†6WF–öâÂVW'¦g&öÒf7F’æÖ–FFÆWv&Ræ6÷'2–×÷'B4õ%4Ö–FFÆWv&P¦g&öÒ–FçF–2–×÷'B&6TÖöFVÂÂf–VÆBÂ7G&–æt6öç7G&–çG0 §G'“ ¢2fW&6VÂ'V–ÆG2F†R’v—F‚’ö2F†R6W'f–6R&ö÷BÂ6òF†R6FÆör—0¢2âF¦6VçBÖöGVÆRF†W&RâF†R6¶vR–×÷'B¶VW2&Wò×&ö÷BFW7G2v÷&¶–ærà¢g&öÒ6FÆör–×÷'B4„”UdTÔTåE2Â$ôåU5õDôôÅ2Â4„ÄÄTätUõDTÕÄDU2Â4õ4ÔUD”52ÂtÔUô”E2ÂtÔUõ44õ$UôÄ”Ô•E2ÂtÔU0¦W†6WBÖöGVÆTæ÷Df÷VæDW'&÷# ¢g&öÒ’æ6FÆör–×÷'B4„”UdTÔTåE2Â$ôåU5õDôôÅ2Â4„ÄÄTätUõDTÕÄDU2Â4õ4ÔUD”52ÂtÔUô”E2ÂtÔUõ44õ$UôÄ”Ô•E2ÂtÔU0 ¤$4UôD•"ÒF‚…õöf–ÆUõò’ç&W6öÇfR‚’ç&Vç@¤DD$4UõU$ÂÒ÷2ævWFVçb‚$DD$4UõU$Â"’÷"÷2ævWFVçb‚%õ5Du$U5õU$Â"¦–bDD$4UõU$ÂæBDD$4UõU$Âç7F'G7v—F‚‚'÷7Fw&W3¢òò"“ ¢DD$4UõU$ÂÒ'÷7Fw&W7Ã¢òò"²DD$4UõU$Âç&VÖ÷fW&Vf—‚‚'÷7Fw&W3¢òò"¤DD$4UõD‚ÒF‚†÷2ævWFVçb€¢$DD$4UõD‚"À¢"÷F×ö&6FRæF""–b÷2ævWFVçb‚%dU$4TÂ"’VÇ6R7G"„$4UôD•"ò&&6FRæF""’À¢’¦FVb6öææV7B‚’Óâ7Æ—FS2ä6öææV7F–öã ¢–bDD$4UõU$Ã ¢–×÷'B7–6÷p¢g&öÒ7–6÷rç&÷w2–×÷'BF–7E÷&÷p ¢&WGW&â7–6÷ræ6öææV7B„DD$4UõU$ÂÂ&÷uöf7F÷'“ÖF–7E÷&÷r’2G—S¢–væ÷&U·&WGW&â×fÇVUÐ¢DD$4UõD‚ç&VçBæÖ¶F—"‡&VçG3ÕG'VRÂW†—7Eöö³ÕG'VR¢F"Ò7Æ—FS2æ6öææV7B„DD$4UõD‚ÂF–ÖV÷WCÓ¢F"ç&÷uöf7F÷'’Ò7Æ—FS2å&÷p¢&WGW&âF   ¦FVb–æ—F–Æ—¦UöFF&6R‚’ÓâæöæS ¢v—F‚6öææV7B‚’2F# ¢&–Ö'•ö¶W’Ò$$”u4U$”Â$”Ô%’´U’"–bDD$4UõU$ÂVÇ6R$”åDTtU"$”Ô%’´U’UDô”ä5$TÔTåB ¢F"æW†V7WFR†b""$5$TDRD$ÄR”bäõBU„•5E266÷&W2€¢–B·&–Ö'•ö¶W—ÒÀ¢Æ–W%öæÖRDU…BäõBåTÄÂÀ¢vÖUö–BDU…BäõBåTÄÂÀ¢66÷&R”åDTtU"äõBåTÄÂ4„T4²‡66÷&RãÒ’À¢7&VFVEöBDU…BäõBåTÄÂÀ¢6W76–öåö–BDU…BÀ¢wVW7Eö–BDU…@¢’"""¢2cÇ&VG’†266÷&W2F&ÆRâFBF†RçVÆÆ&ÆRÆ–æ²–âÆ6R6ò—G0¢2ÆVFW&&ö&B†—7F÷'’7W'f—fW2F†Rc"6W76–öâ&öÆÆ÷WBà¢–bDD$4UõU$Ã ¢6öÇVÖç2Ò·&÷u²&6öÇVÖåöæÖR%Òf÷"&÷r–âF"æW†V7WFR‚%4TÄT5B6öÇVÖåöæÖRe$ôÒ–æf÷&ÖF–öå÷66†VÖæ6öÇVÖç2t„U$RF&ÆUöæÖRÒw66÷&W2r"’æfWF6†ÆÂ‚—Ð¢–b'6W76–öåö–B"æ÷B–â6öÇVÖç3 ¢F"æW†V7WFR‚$ÅDU"D$ÄR66÷&W2DB4ôÅTÔâ6W76–öåö–BDU…B"¢–b&wVW7Eö–B"æ÷B–â6öÇVÖç3 ¢F"æW†V7WFR‚$ÅDU"D$ÄR66÷&W2DB4ôÅTÔâwVW7Eö–BDU…B"¢VÇ6S ¢6öÇVÖç2Ò·&÷u³Òf÷"&÷r–âF"æW†V7WFR‚%$tÔF&ÆUö–æfò‡66÷&W2’"’æfWF6†ÆÂ‚—Ð¢–b'6W76–öåö–B"æ÷B–â6öÇVÖç3 ¢F"æW†V7WFR‚$ÅDU"D$ÄR66÷&W2DB4ôÅTÔâ6W76–öåö–BDU…B"¢–b&wVW7Eö–B"æ÷B–â6öÇVÖç3 ¢F"æW†V7WFR‚$ÅDU"D$ÄR66÷&W2DB4ôÅTÔâwVW7Eö–BDU…B"¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E2vÖU÷6W76–öç2€¢–BDU…B$”Ô%’´U’À¢Æ–W%öæÖRDU…BäõBåTÄÂÀ¢vÖUö–BDU…BäõBåTÄÂÀ¢wVW7Eö–BDU…BÀ¢7F'FVEöBDU…BäõBåTÄÂÀ¢6ö×ÆWFVEöBDU…@¢’"""¢–bDD$4UõU$Ã ¢6W76–öåö6öÇVÖç2Ò·&÷u²&6öÇVÖåöæÖR%Òf÷"&÷r–âF"æW†V7WFR‚%4TÄT5B6öÇVÖåöæÖRe$ôÒ–æf÷&ÖF–öå÷66†VÖæ6öÇVÖç2t„U$RF&ÆUöæÖRÒvvÖU÷6W76–öç2r"’æfWF6†ÆÂ‚—Ð¢VÇ6S ¢6W76–öåö6öÇVÖç2Ò·&÷u³Òf÷"&÷r–âF"æW†V7WFR‚%$tÔF&ÆUö–æfò†vÖU÷6W76–öç2’"’æfWF6†ÆÂ‚—Ð¢–b&wVW7Eö–B"æ÷B–â6W76–öåö6öÇVÖç3 ¢F"æW†V7WFR‚$ÅDU"D$ÄRvÖU÷6W76–öç2DB4ôÅTÔâwVW7Eö–BDU…B"¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E2wVW7E÷&öf–ÆW2€¢wVW7Eö–BDU…B$”Ô%’´U’À¢Æ–W%öæÖRDU…BäõBåTÄÂÀ¢‡”åDTtU"äõBåTÄÂDTdTÅBÀ¢6ö–ç2”åDTtU"äõBåTÄÂDTdTÅBÀ¢6ö–ç5öV&æVB”åDTtU"äõBåTÄÂDTdTÅBÀ¢WV—VEö6÷6ÖWF–5ö–BDU…BÀ¢7&VFVEöBDU…BäõBåTÄÂÀ¢Æ7Eö7F—fRDU…BäõBåTÄÀ¢’"""¢&öf–ÆUö6öÇVÖç2Ò‡·&÷u²&6öÇVÖåöæÖR%Òf÷"&÷r–âF"æW†V7WFR‚%4TÄT5B6öÇVÖåöæÖRe$ôÒ–æf÷&ÖF–öå÷66†VÖæ6öÇVÖç2t„U$RF&ÆUöæÖRÒvwVW7E÷&öf–ÆW2r"’æfWF6†ÆÂ‚—Ò–bDD$4UõU$ÂVÇ6R·&÷u³Òf÷"&÷r–âF"æW†V7WFR‚%$tÔF&ÆUö–æfò†wVW7E÷&öf–ÆW2’"’æfWF6†ÆÂ‚—Ò¢–b&WV—VEö6÷6ÖWF–5ö–B"æ÷B–â&öf–ÆUö6öÇVÖç3 ¢F"æW†V7WFR‚$ÅDU"D$ÄRwVW7E÷&öf–ÆW2DB4ôÅTÔâWV—VEö6÷6ÖWF–5ö–BDU…B"¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E2Æ–W%övÖU÷7FG2€¢wVW7Eö–BDU…BäõBåTÄÂÀ¢vÖUö–BDU…BäõBåTÄÂÀ¢Æ—2”åDTtU"äõBåTÄÂDTdTÅBÀ¢F÷FÅ÷66÷&R”åDTtU"äõBåTÄÂDTdTÅBÀ¢&W7E÷66÷&R”åDTtU"äõBåTÄÂDTdTÅBÀ¢Æ7E÷Æ–VBDU…BäõBåTÄÂÀ¢$”Ô%’´U’†wVW7Eö–BÂvÖUö–B¢’"""¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E2Æ–W%ö6†–WfVÖVçG2€¢wVW7Eö–BDU…BäõBåTÄÂÀ¢6†–WfVÖVçEö–BDU…BäõBåTÄÂÀ¢VæÆö6¶VEöBDU…BäõBåTÄÂÀ¢$”Ô%’´U’†wVW7Eö–BÂ6†–WfVÖVçEö–B¢’"""¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E2Æ–W%öff÷&—FW2€¢wVW7Eö–BDU…BäõBåTÄÂÀ¢vÖUö–BDU…BäõBåTÄÂÀ¢7&VFVEöBDU…BäõBåTÄÂÀ¢$”Ô%’´U’†wVW7Eö–BÂvÖUö–B¢’"""¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E2Æ–W%ö–çfVçF÷'’€¢wVW7Eö–BDU…BäõBåTÄÂÀ¢6÷6ÖWF–5ö–BDU…BäõBåTÄÂÀ¢W&6†6VEöBDU…BäõBåTÄÂÀ¢$”Ô%’´U’†wVW7Eö–BÂ6÷6ÖWF–5ö–B¢’"""¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E26ö–å÷G&ç67F–öç2€¢–BDU…B$”Ô%’´U’À¢wVW7Eö–BDU…BäõBåTÄÂÀ¢Ö÷VçB”åDTtU"äõBåTÄÂÀ¢&V6öâDU…BäõBåTÄÂÀ¢7&VFVEöBDU…BäõBåTÄÀ¢’"""¢F"æW†V7WFR‚""$5$TDRD$ÄR”bäõBU„•5E26†ÆÆVævUö6ö×ÆWF–öç2€¢wVW7Eö–BDU…BäõBåTÄÂÀ¢6†ÆÆVævUö–BDU…BäõBåTÄÂÀ¢W&–öEö¶W’DU…BäõBåTÄÂÀ¢6ö×ÆWFVEöBDU…BäõBåTÄÂÀ¢$”Ô%’´U’†wVW7Eö–BÂ6†ÆÆVævUö–BÂW&–öEö¶W’¢’"""¢F"æW†V7WFR‚$5$TDR”äDU‚”bäõBU„•5E2–G…÷66÷&W5öwVW7Eö7&VFVBôâ66÷&W2†wVW7Eö–BÂ7&VFVEöBDU42’"¢F"æW†V7WFR‚$5$TDR”äDU‚”bäõBU„•5E2–G…÷66÷&W5övÖU÷66÷&Rôâ66÷&W2†vÖUö–BÂ66÷&RDU42’"¢F"æW†V7WFR‚$5$TDRTä•TR”äDU‚”bäõBU„•5E2–G…÷66÷&W5÷6W76–öâôâ66÷&W2‡6W76–öåö–B’"¢F"æW†V7WFR‚$5$TDR”äDU‚”bäõBU„•5E2–G…÷6W76–öç5÷Æ–W%÷7F'FVBôâvÖU÷6W76–öç2‡Æ–W%öæÖRÂ7F'FVEöBDU42’"  ¤7–æ66öçFW‡FÖævW ¦7–æ2FVbÆ–fW7â…ó¢f7D’“ ¢–æ—F–Æ—¦UöFF&6R‚¢––VÆ@  ¦Òf7D’€¢F—FÆSÒ%—†VÂ÷&6FR’"À¢fW'6–öãÒ#"ãRã"À¢Æ–fW7ãÖÆ–fW7âÀ¢FVÆVÖWG'“×²&Æöw2#¢fÇ6WÒÀ¢¦÷&–v–ç2Ò¶÷&–v–âç7G&—‚’f÷"÷&–v–â–â÷2ævWFVçb‚$4õ%5ôõ$”t”å2"Â&‡GG¢òöÆö6Æ†÷7C£Ss2Æ‡GG¢òó#rããã£Ss2"’ç7Æ—B‚"Â"’–b÷&–v–âç7G&—‚•Ð¦æFEöÖ–FFÆWv&R„4õ%4Ö–FFÆWv&RÂÆÆ÷uö÷&–v–ç3Ö÷&–v–ç2ÂÆÆ÷uö7&VFVçF–Ç3ÔfÇ6RÂÆÆ÷uöÖWF†öG3Õ²$tUB"Â%õ5B"Â%D4‚"Â$DTÄUDR%ÒÂÆÆ÷uö†VFW'3Õ²$6öçFVçBÕG—R%Ò ¦6Æ7266÷&T7&VFR„&6TÖöFVÂ“ ¢Æ–W%öæÖS¢ææ÷FFVE·7G"Â7G&–æt6öç7G&–çG2†Ö–åöÆVæwFƒÓÂÖ…öÆVæwFƒÓ#Â7G&—÷v†—FW76SÕG'VR•Ð¢vÖUö–C¢7G ¢66÷&S¢ææ÷FFVE¶–çBÂf–VÆB†vSÓÂÆSÓó•Ð¢6W76–öåö–C¢UT”@  ¦6Æ726W76–öä7&VFR„&6TÖöFVÂ“ ¢Æ–W%öæÖS¢ææ÷FFVE·7G"Â7G&–æt6öç7G&–çG2†Ö–åöÆVæwFƒÓÂÖ…öÆVæwFƒÓ#Â7G&—÷v†—FW76SÕG'VR•Ð¢vÖUö–C¢7G ¢wVW7Eö–C¢UT”BÂæöæRÒæöæP  ¦6Æ72&öf–ÆUWFFR„&6TÖöFVÂ“ ¢Æ–W%öæÖS¢ææ÷FFVE·7G"Â7G&–æt6öç7G&–çG2†Ö–åöÆVæwFƒÓÂÖ…öÆVæwFƒÓ#Â7G&—÷v†—FW76SÕG'VR•Ð  ¦6Æ72wVW7E&WVW7B„&6TÖöFVÂ“ ¢wVW7Eö–C¢UT”@  ¤ævWB‚"ö’ö†VÇF‚"¦FVb†VÇF‚‚’ÓâF–7E·7G"Â7G%Ó ¢&WGW&â²'7FGW2#¢&ö²"Â'7F÷&vR#¢'÷7Fw&W2"–bDD$4UõU$ÂVÇ6R'7Æ—FR'Ð  ¤ævWB‚"ö’övÖW2"¦FVbÆ—7EövÖW2‚’ÓâÆ—7E¶F–7E·7G"Â7G%ÕÓ ¢&WGW&âtÔU0  ¤ævWB‚"ö’ö&öçW2×FööÇ2"¦FVbÆ—7Eö&öçW5÷FööÇ2‚’ÓâÆ—7E¶F–7E·7G"Â7G%ÕÓ ¢&WGW&â$ôåU5õDôôÅ0  ¤ç÷7B‚"ö’÷6W76–öç2"Â7FGW5ö6öFSÓ#¦FVb7F'E÷6W76–öâ‡–ÆöC¢6W76–öä7&VFR’ÓâF–7E·7G"Â7G%Ó ¢–b–ÆöBævÖUö–Bæ÷B–âtÔUô”E3 ¢&—6R…EEW†6WF–öâ‡7FGW5ö6öFSÓCBÂFWF–ÃÒ$vÖRæ÷Bf÷VæB"¢æÖRÒ""æ¦ö–â‡–ÆöBçÆ–W%öæÖRç7Æ—B‚’¢–bæ÷BæÖS ¢&—6R…EEW†6WF–öâ‡7FGW5ö6öFSÓC#"ÂFWF–ÃÒ%Æ–W"æÖR6ææ÷B&R&Ææ²"¢6W76–öåö–BÒ7G"‡WV–CB‚’¢wVW7Eö–BÒ7G"‡–ÆöBæwVW7Eö–B÷"WV–CB‚’¢7F'FVEöBÒFFWF–ÖRææ÷r‡F–ÖW¦öæRçWF2’æ—6öf÷&ÖB‡F–ÖW7V3Ò&Ö–ÆÆ—6V6öæG2"¢v—F‚6öææV7B‚’2F# ¢Æ6V†öÆFW"Ò"W2"–bDD$4UõU$ÂVÇ6R#ò ¢F"æW†V7WFR€¢b$”å4U%B”åDòwVW7E÷&öf–ÆW2†wVW7Eö–BÂÆ–W%öæÖRÂ7&VFVEöBÂÆ7Eö7F—fR’dÅTU2‡·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'Ò’ ¢$ôâ4ôädÄ”5B†wVW7Eö–B’DòUDDR4UBÆ–W%öæÖRÒU„4ÅTDTBçÆ–W%öæÖRÂÆ7Eö7F—fRÒU„4ÅTDTBæÆ7Eö7F—fR"À¢†wVW7Eö–BÂæÖRÂ7F'FVEöBÂ7F'FVEöB’À¢¢F"æW†V7WFR€¢b$”å4U%B”åDòvÖU÷6W76–öç2†–BÂÆ–W%öæÖRÂvÖUö–BÂwVW7Eö–BÂ7F'FVEöB’dÅTU2‡·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'Ò’"À¢‡6W76–öåö–BÂæÖRÂ–ÆöBævÖUö–BÂwVW7Eö–BÂ7F'FVEöB’À¢¢&WGW&â²'6W76–öåö–B#¢6W76–öåö–BÂ&vÖUö–B#¢–ÆöBævÖUö–BÂ&wVW7Eö–B#¢wVW7Eö–BÂ'7F'FVEöB#¢7F'FVEöGÐ  ¦FVb÷&öf–ÆUöÖWG&–72†F"ÂwVW7Eö–C¢7G"ÂæÖS¢7G"ÂæöæRÒæöæR’ÓâF–7E·7G"Âö&¦V7EÓ ¢Æ6V†öÆFW"Ò"W2"–bDD$4UõU$ÂVÇ6R#ò ¢&öf–ÆRÒF"æW†V7WFR€¢b%4TÄT5BÆ–W%öæÖRÂ‡Â6ö–ç2Â6ö–ç5öV&æVBÂWV—VEö6÷6ÖWF–5ö–BÂ7&VFVEöBÂÆ7Eö7F—fRe$ôÒwVW7E÷&öf–ÆW2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Ò"À¢†wVW7Eö–BÂ’À¢’æfWF6†öæR‚¢–bæ÷B&öf–ÆS ¢&—6R…EEW†6WF–öâ‡7FGW5ö6öFSÓCBÂFWF–ÃÒ$wVW7B&öf–ÆRæ÷Bf÷VæB"¢7FG2ÒF"æW†V7WFR€¢b%4TÄT5BvÖUö–BÂÆ—2ÂF÷FÅ÷66÷&RÂ&W7E÷66÷&RÂÆ7E÷Æ–VBe$ôÒÆ–W%övÖU÷7FG2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Òõ$DU"%’Æ—2DU42Â&W7E÷66÷&RDU42"À¢†wVW7Eö–BÂ’À¢’æfWF6†ÆÂ‚¢ff÷&—FU÷&÷w2ÒF"æW†V7WFR†b%4TÄT5BvÖUö–Be$ôÒÆ–W%öff÷&—FW2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Ò"Â†wVW7Eö–BÂ’’æfWF6†ÆÂ‚¢–çfVçF÷'•÷&÷w2ÒF"æW†V7WFR†b%4TÄT5B6÷6ÖWF–5ö–Be$ôÒÆ–W%ö–çfVçF÷'’t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Ò"Â†wVW7Eö–BÂ’’æfWF6†ÆÂ‚¢6†–WfVÖVçE÷&÷w2ÒF"æW†V7WFR†b%4TÄT5B6†–WfVÖVçEö–BÂVæÆö6¶VEöBe$ôÒÆ–W%ö6†–WfVÖVçG2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Òõ$DU"%’VæÆö6¶VEöB"Â†wVW7Eö–BÂ’’æfWF6†ÆÂ‚¢&V6VçBÒF"æW†V7WFR€¢b%4TÄT5BvÖUö–BÂ66÷&RÂ7&VFVEöBe$ôÒ66÷&W2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Òõ$DU"%’7&VFVEöBDU42Ä”Ô•B""À¢†wVW7Eö–BÂ’À¢’æfWF6†ÆÂ‚¢7F—f—G•÷6–æ6RÒ†FFWF–ÖRææ÷r‡F–ÖW¦öæRçWF2’æFFR‚’ÒF–ÖVFVÇF†F—3Ó#r’’æ—6öf÷&ÖB‚¢7F—f—G’ÒF"æW†V7WFR€¢b%4TÄT5B5T%5E"†7&VFVEöBÂÂ’2F’Â4õTåB‚¢’2Æ—2e$ôÒ66÷&W2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'ÒäB7&VFVEöBãÒ·Æ6V†öÆFW'Òu$õU%’5T%5E"†7&VFVEöBÂÂ’õ$DU"%’F’"À¢†wVW7Eö–BÂb'¶7F—f—G•÷6–æ6WÕC££"’À¢’æfWF6†ÆÂ‚¢‡Ò–çB‡&öf–ÆU²'‡%Ò¢F÷FÅ÷Æ—2Ò7VÒ†–çB‡&÷u²'Æ—2%Ò’f÷"&÷r–â7FG2¢ff÷&—FUö–G2Ò·&÷u²&vÖUö–B%Òf÷"&÷r–âff÷&—FU÷&÷w5Ð¢–çfVçF÷'•ö–G2Ò·&÷u²&6÷6ÖWF–5ö–B%Òf÷"&÷r–â–çfVçF÷'•÷&÷w5Ð¢&WGW&â°¢&wVW7Eö–B#¢wVW7Eö–BÀ¢'Æ–W%öæÖR#¢æÖR÷"&öf–ÆU²'Æ–W%öæÖR%ÒÀ¢'‡#¢‡À¢&ÆWfVÂ#¢‡òò²À¢'‡ö–çFõöÆWfVÂ#¢‡RÀ¢'‡÷FõöæW‡EöÆWfVÂ#¢À¢&6ö–ç2#¢–çB‡&öf–ÆU²&6ö–ç2%Ò’À¢&6ö–ç5öV&æVB#¢–çB‡&öf–ÆU²&6ö–ç5öV&æVB%Ò’À¢&WV—VEö6÷6ÖWF–5ö–B#¢&öf–ÆU²&WV—VEö6÷6ÖWF–5ö–B%ÒÀ¢&7&VFVEöB#¢&öf–ÆU²&7&VFVEöB%ÒÀ¢&Æ7Eö7F—fR#¢&öf–ÆU²&Æ7Eö7F—fR%ÒÀ¢'F÷FÅ÷Æ—2#¢F÷FÅ÷Æ—2À¢'Væ—VUövÖW2#¢ÆVâ‡7FG2’À¢&vÖW5÷Æ–VB#¢¶F–7B‡&÷r’f÷"&÷r–â7FG5ÒÀ¢&ff÷&—FUö–G2#¢ff÷&—FUö–G2À¢&–çfVçF÷'•ö–G2#¢–çfVçF÷'•ö–G2À¢&6†–WfVÖVçG2#¢¶F–7B‡&÷r’f÷"&÷r–â6†–WfVÖVçE÷&÷w5ÒÀ¢'&V6VçEövÖW2#¢¶F–7B‡&÷r’f÷"&÷r–â&V6VçEÒÀ¢&7F—f—G•öF—2#¢¶F–7B‡&÷r’f÷"&÷r–â7F—f—G•ÒÀ¢&6FVv÷'•÷W&f÷&Öæ6R#¢ö6FVv÷'•÷W&f÷&Öæ6R‡7FG2’À¢Ð  ¦FVbö6FVv÷'•÷W&f÷&Öæ6R‡7FG2’ÓâÆ—7E¶F–7E·7G"Âö&¦V7EÕÓ ¢66÷&W3¢F–7E·7G"ÂÆ—7E¶fÆöEÕÒÒ·Ð¢vÖUö'•ö–BÒ¶vÖU²&–B%Ó¢vÖRf÷"vÖR–âtÔU7Ð¢f÷"&÷r–â7FG3 ¢vÖUö–BÒ&÷u²&vÖUö–B%Ð¢–bvÖUö–Bæ÷B–âvÖUö'•ö–C ¢6öçF–çVP¢6FVv÷'’ÒvÖUö'•ö–E¶vÖUö–EÕ²&6FVv÷'’%Ð¢fu÷66÷&RÒ–çB‡&÷u²'F÷FÅ÷66÷&R%Ò’òÖ‚ƒÂ–çB‡&÷u²'Æ—2%Ò’¢6ÒÖ‚ƒÂtÔUõ44õ$UôÄ”Ô•E5¶vÖUö–EÒ¢66÷&W2ç6WFFVfVÇB†6FVv÷'’ÂµÒ’æVæB†Ö–âƒãÂfu÷66÷&Rò6¢’¢&WGW&â·²&6FVv÷'’#¢6FVv÷'’Â'fÇVR#¢&÷VæB‡7VÒ‡fÇVW2’òÆVâ‡fÇVW2’’Â&vÖW2#¢ÆVâ‡fÇVW2—Òf÷"6FVv÷'’ÂfÇVW2–â6÷'FVB‡66÷&W2æ—FV×2‚’•Ð  ¦FVböw&çEöv&G2†F"ÂwVW7Eö–C¢7G"Â¢Â‡¢–çBÂ6ö–ç3¢–çBÂ&V6öã¢7G"Âæ÷s¢7G"’ÓâæöæS ¢Æ6V†öÆFW"Ò"W2"–bDD$4UõU$ÂVÇ6R#ò ¢F"æW†V7WFR€¢b%UDDRwVW7E÷&öf–ÆW24UB‡Ò‡²·Æ6V†öÆFW'ÒÂ6ö–ç2Ò6ö–ç2²·Æ6V†öÆFW'ÒÂ6ö–ç5öV&æVBÒ6ö–ç5öV&æVB²·Æ6V†öÆFW'ÒÂÆ7Eö7F—fRÒ·Æ6V†öÆFW'Òt„U$RwVW7Eö–BÒ·Æ6V†öÆFW'Ò"À¢‡‡Â6ö–ç2Â6ö–ç2Âæ÷rÂwVW7Eö–B’À¢¢–b6ö–ç3 ¢F"æW†V7WFR€¢b$”å4U%B”åDò6ö–å÷G&ç67F–öç2†–BÂwVW7Eö–BÂÖ÷VçBÂ&V6öâÂ7&VFVEöB’dÅTU2‡·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'Ò’"À¢‡7G"‡WV–CB‚’’ÂwVW7Eö–BÂ6ö–ç2Â&V6öâÂæ÷r’À¢  ¦FVb÷WFFUö6†ÆÆVævW2†F"ÂwVW7Eö–C¢7G"Âæ÷uöGC¢FFWF–ÖR’ÓâÆ—7E¶F–7E·7G"Âö&¦V7EÕÓ ¢Æ6V†öÆFW"Ò"W2"–bDD$4UõU$ÂVÇ6R#ò ¢F•ö¶W’Òæ÷uöGBæFFR‚’æ—6öf÷&ÖB‚¢ÖöæF’Ò†æ÷uöGBæFFR‚’ÒF–ÖVFVÇF†F—3Öæ÷uöGBçvVV¶F’‚’’’æ—6öf÷&ÖB‚¢F•÷7F'BÒb'¶F•ö¶W—ÕC££ ¢vVVµ÷7F'BÒb'¶ÖöæF—ÕC££ ¢6÷VçG2Ò°¢&F–Ç’#¢–çB†F"æW†V7WFR€¢b%4TÄT5B4õTåB„D•5D”ä5BvÖUö–B’2fÇVRe$ôÒ66÷&W2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'ÒäB7&VFVEöBãÒ·Æ6V†öÆFW'Ò"À¢†wVW7Eö–BÂF•÷7F'B’À¢’æfWF6†öæR‚•²'fÇVR%Ò’À¢'vVV¶Ç’#¢–çB†F"æW†V7WFR€¢b%4TÄT5B4õTåB‚¢’2fÇVRe$ôÒ66÷&W2t„U$RwVW7Eö–BÒ·Æ6V†öÆFW'ÒäB7&VFVEöBãÒ·Æ6V†öÆFW'Ò"À¢†wVW7Eö–BÂvVVµ÷7F'B’À¢’æfWF6†öæR‚•²'fÇVR%Ò’À¢Ð¢6ö×ÆWFVEöæ÷rÒµÐ¢f÷"6FVæ6RÂFV×ÆFR–â4„ÄÄTätUõDTÕÄDU2æ—FV×2‚“ ¢W&–öBÒF•ö¶W’–b6FVæ6RÓÒ&F–Ç’"VÇ6RÖöæF¢6†ÆÆVævUö–BÒb'¶6FVæ6WÓ§·W&–öGÒ ¢&öw&W72ÒÖ–â†6÷VçG5¶6FVæ6UÒÂ–çB‡FV×ÆFU²'F&vWB%Ò’¢–b&öw&W72Â–çB‡FV×ÆFU²'F&vWB%Ò“ ¢6öçF–çVP¢7W'6÷"ÒF"æW†V7WFR€¢b$”å4U%B”åDò6†ÆÆVævUö6ö×ÆWF–öç2†wVW7Eö–BÂ6†ÆÆVævUö–BÂW&–öEö¶W’Â6ö×ÆWFVEöB’dÅTU2‡·Æ6V†öÆFW'ÒÂ·Æ6V†öÆFW'ÒÂ·ûÞÚ$z{-®éÜj×etions WHERE guest_id = {placeholder} AND challenge_id = 'daily'", (guest_id,)).fetchone()["value"])
+"""REST API for the Pixel Pop Arcade catalog, play sessions, and scores."""
+from __future__ import annotations
+
+import os
+import sqlite3
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field, StringConstraints
+
+try:
+    # Vercel builds the API with `api/` as the service root, so the catalog is
+    # an adjacent module there. The package import keeps repo-root tests working.
+    from catalog import ACHIEVEMENTS, BONUS_TOOLS, CHALLENGE_TEMPLATES, COSMETICS, GAME_IDS, GAME_SCORE_LIMITS, GAMES
+except ModuleNotFoundError:
+    from api.catalog import ACHIEVEMENTS, BONUS_TOOLS, CHALLENGE_TEMPLATES, COSMETICS, GAME_IDS, GAME_SCORE_LIMITS, GAMES
+
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL.removeprefix("postgres://")
+DATABASE_PATH = Path(os.getenv(
+    "DATABASE_PATH",
+    "/tmp/arcade.db" if os.getenv("VERCEL") else str(BASE_DIR / "arcade.db"),
+))
+def connect() -> sqlite3.Connection:
+    if DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row)  # type: ignore[return-value]
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(DATABASE_PATH, timeout=10)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def initialize_database() -> None:
+    with connect() as db:
+        primary_key = "BIGSERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        db.execute(f"""CREATE TABLE IF NOT EXISTS scores (
+            id {primary_key},
+            player_name TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            score INTEGER NOT NULL CHECK(score >= 0),
+            created_at TEXT NOT NULL,
+            session_id TEXT,
+            guest_id TEXT
+        )""")
+        # V1 already has a scores table. Add the nullable link in place so its
+        # leaderboard history survives the V2 session rollout.
+        if DATABASE_URL:
+            columns = {row["column_name"] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'scores'").fetchall()}
+            if "session_id" not in columns:
+                db.execute("ALTER TABLE scores ADD COLUMN session_id TEXT")
+            if "guest_id" not in columns:
+                db.execute("ALTER TABLE scores ADD COLUMN guest_id TEXT")
+        else:
+            columns = {row[1] for row in db.execute("PRAGMA table_info(scores)").fetchall()}
+            if "session_id" not in columns:
+                db.execute("ALTER TABLE scores ADD COLUMN session_id TEXT")
+            if "guest_id" not in columns:
+                db.execute("ALTER TABLE scores ADD COLUMN guest_id TEXT")
+        db.execute("""CREATE TABLE IF NOT EXISTS game_sessions (
+            id TEXT PRIMARY KEY,
+            player_name TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            guest_id TEXT,
+            started_at TEXT NOT NULL,
+            completed_at TEXT
+        )""")
+        if DATABASE_URL:
+            session_columns = {row["column_name"] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'game_sessions'").fetchall()}
+        else:
+            session_columns = {row[1] for row in db.execute("PRAGMA table_info(game_sessions)").fetchall()}
+        if "guest_id" not in session_columns:
+            db.execute("ALTER TABLE game_sessions ADD COLUMN guest_id TEXT")
+        db.execute("""CREATE TABLE IF NOT EXISTS guest_profiles (
+            guest_id TEXT PRIMARY KEY,
+            player_name TEXT NOT NULL,
+            xp INTEGER NOT NULL DEFAULT 0,
+            coins INTEGER NOT NULL DEFAULT 0,
+            coins_earned INTEGER NOT NULL DEFAULT 0,
+            equipped_cosmetic_id TEXT,
+            created_at TEXT NOT NULL,
+            last_active TEXT NOT NULL
+        )""")
+        profile_columns = ({row["column_name"] for row in db.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'guest_profiles'").fetchall()} if DATABASE_URL else {row[1] for row in db.execute("PRAGMA table_info(guest_profiles)").fetchall()})
+        if "equipped_cosmetic_id" not in profile_columns:
+            db.execute("ALTER TABLE guest_profiles ADD COLUMN equipped_cosmetic_id TEXT")
+        db.execute("""CREATE TABLE IF NOT EXISTS player_game_stats (
+            guest_id TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            plays INTEGER NOT NULL DEFAULT 0,
+            total_score INTEGER NOT NULL DEFAULT 0,
+            best_score INTEGER NOT NULL DEFAULT 0,
+            last_played TEXT NOT NULL,
+            PRIMARY KEY (guest_id, game_id)
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS player_achievements (
+            guest_id TEXT NOT NULL,
+            achievement_id TEXT NOT NULL,
+            unlocked_at TEXT NOT NULL,
+            PRIMARY KEY (guest_id, achievement_id)
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS player_favorites (
+            guest_id TEXT NOT NULL,
+            game_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (guest_id, game_id)
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS player_inventory (
+            guest_id TEXT NOT NULL,
+            cosmetic_id TEXT NOT NULL,
+            purchased_at TEXT NOT NULL,
+            PRIMARY KEY (guest_id, cosmetic_id)
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS coin_transactions (
+            id TEXT PRIMARY KEY,
+            guest_id TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS challenge_completions (
+            guest_id TEXT NOT NULL,
+            challenge_id TEXT NOT NULL,
+            period_key TEXT NOT NULL,
+            completed_at TEXT NOT NULL,
+            PRIMARY KEY (guest_id, challenge_id, period_key)
+        )""")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_scores_guest_created ON scores(guest_id, created_at DESC)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_scores_game_score ON scores(game_id, score DESC)")
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_scores_session ON scores(session_id)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_sessions_player_started ON game_sessions(player_name, started_at DESC)")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    initialize_database()
+    yield
+
+
+app = FastAPI(
+    title="Pixel Pop Arcade API",
+    version="2.5.0",
+    lifespan=lifespan,
+    telemetry={"logs": False},
+)
+origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type"])
+
+class ScoreCreate(BaseModel):
+    player_name: Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
+    game_id: str
+    score: Annotated[int, Field(ge=0, le=100_000)]
+    session_id: UUID
+
+
+class SessionCreate(BaseModel):
+    player_name: Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
+    game_id: str
+    guest_id: UUID | None = None
+
+
+class ProfileUpdate(BaseModel):
+    player_name: Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
+
+
+class GuestRequest(BaseModel):
+    guest_id: UUID
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "storage": "postgres" if DATABASE_URL else "sqlite"}
+
+
+@app.get("/api/games")
+def list_games() -> list[dict[str, str]]:
+    return GAMES
+
+
+@app.get("/api/bonus-tools")
+def list_bonus_tools() -> list[dict[str, str]]:
+    return BONUS_TOOLS
+
+
+@app.post("/api/sessions", status_code=201)
+def start_session(payload: SessionCreate) -> dict[str, str]:
+    if payload.game_id not in GAME_IDS:
+        raise HTTPException(status_code=404, detail="Game not found")
+    name = " ".join(payload.player_name.split())
+    if not name:
+        raise HTTPException(status_code=422, detail="Player name cannot be blank")
+    session_id = str(uuid4())
+    guest_id = str(payload.guest_id or uuid4())
+    started_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    with connect() as db:
+        placeholder = "%s" if DATABASE_URL else "?"
+        db.execute(
+            f"INSERT INTO guest_profiles(guest_id, player_name, created_at, last_active) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder}) "
+            "ON CONFLICT(guest_id) DO UPDATE SET player_name = EXCLUDED.player_name, last_active = EXCLUDED.last_active",
+            (guest_id, name, started_at, started_at),
+        )
+        db.execute(
+            f"INSERT INTO game_sessions(id, player_name, game_id, guest_id, started_at) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder}, {placeholder})",
+            (session_id, name, payload.game_id, guest_id, started_at),
+        )
+    return {"session_id": session_id, "game_id": payload.game_id, "guest_id": guest_id, "started_at": started_at}
+
+
+def _profile_metrics(db, guest_id: str, name: str | None = None) -> dict[str, object]:
+    placeholder = "%s" if DATABASE_URL else "?"
+    profile = db.execute(
+        f"SELECT player_name, xp, coins, coins_earned, equipped_cosmetic_id, created_at, last_active FROM guest_profiles WHERE guest_id = {placeholder}",
+        (guest_id,),
+    ).fetchone()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Guest profile not found")
+    stats = db.execute(
+        f"SELECT game_id, plays, total_score, best_score, last_played FROM player_game_stats WHERE guest_id = {placeholder} ORDER BY plays DESC, best_score DESC",
+        (guest_id,),
+    ).fetchall()
+    favorite_rows = db.execute(f"SELECT game_id FROM player_favorites WHERE guest_id = {placeholder}", (guest_id,)).fetchall()
+    inventory_rows = db.execute(f"SELECT cosmetic_id FROM player_inventory WHERE guest_id = {placeholder}", (guest_id,)).fetchall()
+    achievement_rows = db.execute(f"SELECT achievement_id, unlocked_at FROM player_achievements WHERE guest_id = {placeholder} ORDER BY unlocked_at", (guest_id,)).fetchall()
+    recent = db.execute(
+        f"SELECT game_id, score, created_at FROM scores WHERE guest_id = {placeholder} ORDER BY created_at DESC LIMIT 12",
+        (guest_id,),
+    ).fetchall()
+    activity_since = (datetime.now(timezone.utc).date() - timedelta(days=27)).isoformat()
+    activity = db.execute(
+        f"SELECT SUBSTR(created_at, 1, 10) AS day, COUNT(*) AS plays FROM scores WHERE guest_id = {placeholder} AND created_at >= {placeholder} GROUP BY SUBSTR(created_at, 1, 10) ORDER BY day",
+        (guest_id, f"{activity_since}T00:00:00"),
+    ).fetchall()
+    xp = int(profile["xp"])
+    total_plays = sum(int(row["plays"]) for row in stats)
+    favorite_ids = [row["game_id"] for row in favorite_rows]
+    inventory_ids = [row["cosmetic_id"] for row in inventory_rows]
+    return {
+        "guest_id": guest_id,
+        "player_name": name or profile["player_name"],
+        "xp": xp,
+        "level": xp // 100 + 1,
+        "xp_into_level": xp % 100,
+        "xp_to_next_level": 100,
+        "coins": int(profile["coins"]),
+        "coins_earned": int(profile["coins_earned"]),
+        "equipped_cosmetic_id": profile["equipped_cosmetic_id"],
+        "created_at": profile["created_at"],
+        "last_active": profile["last_active"],
+        "total_plays": total_plays,
+        "unique_games": len(stats),
+        "games_played": [dict(row) for row in stats],
+        "favorite_ids": favorite_ids,
+        "inventory_ids": inventory_ids,
+        "achievements": [dict(row) for row in achievement_rows],
+        "recent_games": [dict(row) for row in recent],
+        "activity_days": [dict(row) for row in activity],
+        "category_performance": _category_performance(stats),
+    }
+
+
+def _category_performance(stats) -> list[dict[str, object]]:
+    scores: dict[str, list[float]] = {}
+    game_by_id = {game["id"]: game for game in GAMES}
+    for row in stats:
+        game_id = row["game_id"]
+        if game_id not in game_by_id:
+            continue
+        category = game_by_id[game_id]["category"]
+        avg_score = int(row["total_score"]) / max(1, int(row["plays"]))
+        cap = max(1, GAME_SCORE_LIMITS[game_id])
+        scores.setdefault(category, []).append(min(100.0, avg_score / cap * 100))
+    return [{"category": category, "value": round(sum(values) / len(values)), "games": len(values)} for category, values in sorted(scores.items())]
+
+
+def _grant_awards(db, guest_id: str, *, xp: int, coins: int, reason: str, now: str) -> None:
+    placeholder = "%s" if DATABASE_URL else "?"
+    db.execute(
+        f"UPDATE guest_profiles SET xp = xp + {placeholder}, coins = coins + {placeholder}, coins_earned = coins_earned + {placeholder}, last_active = {placeholder} WHERE guest_id = {placeholder}",
+        (xp, coins, coins, now, guest_id),
+    )
+    if coins:
+        db.execute(
+            f"INSERT INTO coin_transactions(id, guest_id, amount, reason, created_at) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder}, {placeholder})",
+            (str(uuid4()), guest_id, coins, reason, now),
+        )
+
+
+def _update_challenges(db, guest_id: str, now_dt: datetime) -> list[dict[str, object]]:
+    placeholder = "%s" if DATABASE_URL else "?"
+    day_key = now_dt.date().isoformat()
+    monday = (now_dt.date() - timedelta(days=now_dt.weekday())).isoformat()
+    day_start = f"{day_key}T00:00:00"
+    week_start = f"{monday}T00:00:00"
+    counts = {
+        "daily": int(db.execute(
+            f"SELECT COUNT(DISTINCT game_id) AS value FROM scores WHERE guest_id = {placeholder} AND created_at >= {placeholder}",
+            (guest_id, day_start),
+        ).fetchone()["value"]),
+        "weekly": int(db.execute(
+            f"SELECT COUNT(*) AS value FROM scores WHERE guest_id = {placeholder} AND created_at >= {placeholder}",
+            (guest_id, week_start),
+        ).fetchone()["value"]),
+    }
+    completed_now = []
+    for cadence, template in CHALLENGE_TEMPLATES.items():
+        period = day_key if cadence == "daily" else monday
+        challenge_id = f"{cadence}:{period}"
+        progress = min(counts[cadence], int(template["target"]))
+        if progress < int(template["target"]):
+            continue
+        cursor = db.execute(
+            f"INSERT INTO challenge_completions(guest_id, challenge_id, period_key, completed_at) VALUES ({placeholder}, {placeholder}, {placeholder}, {placeholder}) ON CONFLICT(guest_id, challenge_id, period_key) DO NOTHING",
+            (guest_id, cadence, period, now_dt.isoformat(timespec="seconds")),
+        )
+        if cursor.rowcount == 1:
+            _grant_awards(db, guest_id, xp=int(template["reward_xp"]), coins=int(template["reward_coins"]), reason=f"{cadence}-challenge", now=now_dt.isoformat(timespec="seconds"))
+            completed_now.append({"id": challenge_id, "name": template["name"], "reward_xp": template["reward_xp"], "reward_coins": template["reward_coins"]})
+    return completed_now
+
+
+def _unlock_achievements(db, guest_id: str, now_dt: datetime) -> list[dict[str, str]]:
+    placeholder = "%s" if DATABASE_URL else "?"
+    stat_rows = db.execute(f"SELECT game_id, plays FROM player_game_stats WHERE guest_id = {placeholder}", (guest_id,)).fetchall()
+    stats = {row["game_id"]: int(row["plays"]) for row in stat_rows}
+    plays = sum(stats.values())
+    game_by_id = {game["id"]: game for game in GAMES}
+    categories = {game_by_id[game_id]["category"] for game_id in stats}
+    profile = db.execute(f"SELECT xp, coins_earned FROM guest_profiles WHERE guest_id = {placeholder}", (guest_id,)).fetchone()
+    best_score = int(db.execute(f"SELECT COALESCE(MAX(best_score), 0) AS value FROM player_game_stats WHERE guest_id = {placeholder}", (guest_id,)).fetchone()["value"])
+    favorites = int(db.execute(f"SELECT COUNT(*) AS value FROM player_favorites WHERE guest_id = {placeholder}", (guest_id,)).fetchone()["value"])
+    cosmetics = int(db.execute(f"SELECT COUNT(*) AS value FROM player_inventory WHERE guest_id = {placeholder}", (guest_id,)).fetchone()["value"])
+    daily_plays = int(db.execute(
+        f"SELECT COUNT(*) AS value FROM scores WHERE guest_id = {placeholder} AND created_at >= {placeholder}",
+        (guest_id, f"{now_dt.date().isoformat()}T00:00:00"),
+    ).fetchone()["value"])
+    active_days = int(db.execute(
+        f"SELECT COUNT(DISTINCT SUBSTR(created_at, 1, 10)) AS value FROM scores WHERE guest_id = {placeholder}", (guest_id,),
+    ).fetchone()["value"])
+    completed = int(db.execute(f"SELECT COUNT(*) AS value FROM challenge_completions WHERE guest_id = {placeholder}", (guest_id,)).fetchone()["value"])
+    completed_daily = int(db.execute(f"SELECT COUNT(*) AS value FROM challenge_completions WHERE guest_id = {placeholder} AND challenge_id = 'daily'", (guest_id,)).fetchone()["value"])
     completed_weekly = completed - completed_daily
     metrics: dict[str, int] = {
         "plays": plays, "games": len(stats), "categories": len(categories), "coins_earned": int(profile["coins_earned"]),
