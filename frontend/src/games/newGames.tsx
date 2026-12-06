@@ -144,8 +144,8 @@ export function SimonSays({ onFinish }: Props) {
 
 export function WhackAMole({ onFinish }: Props) {
   const finish=useFinish(onFinish);const paused=useGamePaused();const [time,setTime]=useState(20);const [mole,setMole]=useState(rand(9));const [score,setScore]=useState(0);const [running,setRunning]=useState(false)
-  useEffect(()=>{if(!running||paused)return;const id=window.setInterval(()=>{setTime(t=>{if(t<=1){setRunning(false);finish({score:score*100,message:`You popped ${score} moles!`,outcome:score>=3?'win':'loss'});return 0}return t-1});setMole(rand(9))},1000);return()=>window.clearInterval(id)},[running,paused,score,finish])
-  return <Panel title="Whack-a-Mole" hint={`${time}s · pops ${score}`}><div className="mole-grid">{Array.from({length:9},(_,i)=><button key={i} onClick={()=>i===mole&&running&&setScore(v=>v+1)} aria-label={i===mole?'Pop mole':'Empty mole hole'}>{i===mole&&running?'🐹':'·'}</button>)}</div><button className="soft-button" onClick={()=>{setTime(20);setScore(0);setRunning(true)}}>{running?'Restart':'Start 20-second round'}</button></Panel>
+  useEffect(()=>{if(!running||paused)return;const id=window.setTimeout(()=>{if(time<=1){setTime(0);setRunning(false);finish({score:score*100,message:`You popped ${score} moles!`,outcome:score>=3?'win':'loss'});return}setTime(time-1);setMole(rand(9))},1000);return()=>window.clearTimeout(id)},[running,paused,time,score,finish])
+  return <Panel title="Whack-a-Mole" hint={`${time}s · pops ${score}`}><div className="mole-grid">{Array.from({length:9},(_,i)=><button key={i} onClick={()=>{if(i===mole&&running){setScore(v=>v+1);setMole(-1)}}} aria-label={i===mole&&running?'Pop mole':'Empty mole hole'}>{i===mole&&running?'🐹':'·'}</button>)}</div><button className="soft-button" onClick={()=>{setTime(20);setScore(0);setMole(rand(9));setRunning(true)}}>{running?'Restart':'Start 20-second round'}</button></Panel>
 }
 
 const passage='Bright pixels glow as curious players explore a tiny arcade full of clever games and happy surprises.'
