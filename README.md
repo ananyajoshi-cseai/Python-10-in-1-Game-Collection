@@ -2,7 +2,7 @@
   <img src="assets/pixel-pop-arcade.svg" width="104" height="104" alt="Pixel Pop Arcade controller icon" />
   <h1>🎮 Pixel Pop Arcade</h1>
   <p><strong>Play. Compete. Explore. Repeat.</strong></p>
-  <p>40 games · 6 worlds · 100 achievements · 3 online multiplayer games</p>
+  <p>40 games · 9 bonus tools · 6 worlds · 100 achievements · 3 online multiplayer games</p>
   <p>
     <a href="https://python-10-in-1-game-collection.vercel.app/"><img alt="Play Pixel Pop Arcade" src="https://img.shields.io/badge/🎮%20PLAY-Live%20Arcade-7c3aed?style=for-the-badge&logo=vercel&logoColor=white" /></a>
     <a href="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade"><img alt="Star Pixel Pop Arcade" src="https://img.shields.io/badge/⭐%20STAR-Open%20Source-ec4899?style=for-the-badge&logo=github&logoColor=white" /></a>
@@ -15,10 +15,12 @@
     <a href="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade/actions/workflows/ci.yml"><img alt="Arcade CI" src="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade/actions/workflows/ci.yml/badge.svg" /></a>
     <a href="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade/releases"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/ananyajoshi-cseai/Pixel-Pop-Arcade?display_name=tag&style=flat-square&logo=github&color=7c3aed" /></a>
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/ananyajoshi-cseai/Pixel-Pop-Arcade?style=flat-square&color=32b67a" /></a>
-    <img alt="V3 beta" src="https://img.shields.io/badge/version-3.0%20beta-f472b6?style=flat-square&logo=semver" />
+    <img alt="V3.1 toolbox update" src="https://img.shields.io/badge/version-3.1%20toolbox%20update-f472b6?style=flat-square&logo=semver" />
   </p>
   <p>
     <img alt="40 games" src="https://img.shields.io/badge/🎲%20Games-40-ec4899?style=for-the-badge" />
+    <img alt="9 bonus tools" src="https://img.shields.io/badge/🧰%20Bonus%20Tools-9-22c5d6?style=for-the-badge" />
+    <img alt="49 interactive experiences" src="https://img.shields.io/badge/✨%20Experiences-49-7c3aed?style=for-the-badge" />
     <img alt="6 worlds" src="https://img.shields.io/badge/🌍%20Worlds-6-8b5cf6?style=for-the-badge" />
     <img alt="100 achievements" src="https://img.shields.io/badge/🏆%20Achievements-100-f5b942?style=for-the-badge" />
     <img alt="3 online multiplayer games" src="https://img.shields.io/badge/👥%20Online%20Games-3-19b6c9?style=for-the-badge" />
@@ -57,9 +59,9 @@ The current app is **V3 beta**. The arcade is playable as a guest; accounts, fri
 
 ## 📌 Project at a glance
 
-| 🎲 Game library | 🌍 Worlds | 🏆 Achievements | 👥 Online rooms |
+| 🎲 Games | 🧰 Bonus tools | 🌍 Worlds | ✨ Experiences |
 |:---:|:---:|:---:|:---:|
-| **40** browser games | **6** themed collections | **100** awards | Chess, Tic-Tac-Toe, Connect Four |
+| **40** scored games | **9** browser utilities | **6** themed collections | **49** interactive activities |
 
 **Pinned highlights:** guest play · game-specific music and shared outcome cues · adaptive recommendations · 28-day activity history · server-validated scores · mobile-friendly controls.
 
@@ -85,7 +87,7 @@ The repository currently contains the Pixel Pop Arcade logo but no saved product
 - ✨ Win confetti, animated arcade ambience, glow-up controls, themes, and reduced-motion support.
 - 👥 Optional account linking, player handles, friend requests, private profiles, challenges, rematches, and online rooms.
 - 🔒 Session-bound score submissions, per-game score caps, server-awarded progression, and room-move validation.
-- 🧰 Password Generator bonus tool runs locally in the browser and is not part of scores or leaderboards.
+- 🧰 **Pixel Pop Toolbox**: nine browser-based mini-utilities, separate from accounts, XP, scores, and leaderboards.
 
 ## 🌍 Six worlds
 
@@ -140,7 +142,23 @@ Tic-Tac-Toe · Connect Four · Blackjack · Rock Paper Scissors · Chess · Chec
 Asteroid Dash · Space Invaders
 </details>
 
-**Bonus:** Password Generator (a utility, not one of the 40 scored games).
+### 🧰 Pixel Pop Toolbox
+
+The arcade includes **nine bonus tools** alongside its 40 games. They do not create game sessions and never contribute to scores, XP, achievements, or leaderboards.
+
+| Tool | What it does |
+|---|---|
+| 🔐 [Password Generator](https://python-10-in-1-game-collection.vercel.app/tools/password-generator) | Choose length and character sets, check estimated strength, and copy a cryptographically generated password. |
+| 🎡 [Spin the Wheel](https://python-10-in-1-game-collection.vercel.app/tools/spin-wheel) | Add up to 12 choices and spin an animated decision wheel. |
+| 🎨 [Color Palette](https://python-10-in-1-game-collection.vercel.app/tools/color-palette) | Generate and lock colors, copy HEX/RGB, preview gradients, and export JSON or CSS. |
+| ⏳ [Focus Timer](https://python-10-in-1-game-collection.vercel.app/tools/focus-timer) | Run focus/break countdowns with preset or custom durations, ambient tones, and a stopwatch. |
+| 🎲 [Random Picker](https://python-10-in-1-game-collection.vercel.app/tools/random-picker) | Pick names or numbers, flip a coin, shuffle a list, or split teams. |
+| 🖌️ [Pixel Art Studio](https://python-10-in-1-game-collection.vercel.app/tools/pixel-art-studio) | Draw on an adjustable grid with color, eraser, undo/redo, and PNG export. |
+| 🧮 [Smart Calculator](https://python-10-in-1-game-collection.vercel.app/tools/smart-calculator) | Calculate with scientific functions, review recent calculations, and convert lengths. |
+| 📱 [QR Generator](https://python-10-in-1-game-collection.vercel.app/tools/qr-generator) | Create a QR code from text or a link, customize its colors, and download PNG or SVG. |
+| 🎹 [Mini Music Studio](https://python-10-in-1-game-collection.vercel.app/tools/mini-music-studio) | Play synthesized notes and make a looping beat with tempo and a step sequencer. |
+
+Tool cards use **Browser-based** labels instead of game player/time metadata. Utility actions run on-device; QR codes are generated with a frontend library, not a remote QR service.
 
 ## 🕹️ How to play
 
@@ -300,7 +318,8 @@ Pixel-Pop-Arcade/
 │   ├── PoppyCompanion.tsx         # Rule-based player helper
 │   ├── api.ts / supabase.ts       # API client and Supabase browser client
 │   ├── audio.ts / styles.css      # Audio engine and visual styles
-│   └── games/                     # Catalogue, game components, rules, tests, worlds
+│   ├── games/                     # Catalogue, game components, rules, worlds
+│   └── tools/                     # Nine-tool catalogue, cards, and browser-local tool studio
 ├── games/                         # Original Python CLI mini-games
 ├── supabase/migrations/           # Supabase schema, RLS, realtime publication
 ├── tests/test_sessions.py         # API session and score tests
@@ -319,7 +338,7 @@ The API is mounted at `/api`. The full interactive OpenAPI page is available at 
 |---|---|---|
 | `GET` | `/api/health` | Health and storage status |
 | `GET` | `/api/games` | Current 40-game catalogue |
-| `GET` | `/api/bonus-tools` | Non-scored utility catalogue |
+| `GET` | `/api/bonus-tools` | Metadata for nine non-scored utility cards; tool operations run in the browser |
 | `POST` | `/api/sessions` | Create a one-use play session |
 | `POST` | `/api/scores` | Validate and submit a session score |
 | `GET` | `/api/leaderboard` | Read leaderboard entries |
@@ -430,6 +449,7 @@ CI runs these API checks, frontend tests, and the production build for pull requ
 | **V1 · Browser arcade** | React + FastAPI app, public deployment, 15-game catalogue |
 | **V2 · Progression** | Expanded catalogue, guest sessions, scores, rewards, quests, audio, and visual effects |
 | **V3 · Arcade worlds** | 40 games, six worlds, Supabase accounts/social features, and three private multiplayer games |
+| **V3.1 · Toolbox Update** | Nine browser-local utilities alongside the 40-game arcade, with shareable `/tools/` routes |
 
 V3 is marked beta in the frontend package metadata (`3.0.0-beta.1`). The repository’s latest GitHub release badge reflects the latest published release; it should not be mistaken for a V3 stable release.
 

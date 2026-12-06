@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleHelp, Clock3, Crown, Gamepad2, Heart, LoaderCircle, RefreshCw, Search, Sparkles, Star, Sun, Moon, Trophy, UserRound, Zap, Flame, Coins, CalendarDays, BarChart3, Award, Volume2, VolumeX, Settings as SettingsIcon } from 'lucide-react'
-import { addFavorite, equipCosmetic, getAchievements, getBonusTools, getChallenges, getGames, getProfile, getScores, getShop, postScore, purchaseCosmetic, removeFavorite, startSession, updateProfile, type Achievement, type Challenge, type Cosmetic, type Game, type PlayerProfile, type Score } from './api'
+import { addFavorite, equipCosmetic, getAchievements, getChallenges, getGames, getProfile, getScores, getShop, postScore, purchaseCosmetic, removeFavorite, startSession, updateProfile, type Achievement, type Challenge, type Cosmetic, type Game, type PlayerProfile, type Score } from './api'
 import type { GameResult } from './games/newGames'
 import { GameCard } from './games/legacyGames'
 import { getSoundSettings, playButtonTone, playGameActionTone, playGameTune, playOutcomeTune, setSoundSettings, startGameMusic, stopGameMusic, unlockAudio, type SoundSettings } from './audio'
 import PoppyCompanion from './PoppyCompanion'
 import GameRoom from './GameRoom'
 import HomeHub from './HomeHub'
-import { BONUS_TOOLS as LOCAL_BONUS_TOOLS, GAMES as LOCAL_GAMES } from './games/catalog'
+import { GAMES as LOCAL_GAMES } from './games/catalog'
 import { WORLDS } from './games/worlds'
 import AccountMenu from './AccountMenu'
 import SocialHub from './SocialHub'
+import { TOOLS, type ArcadeTool } from './tools/catalog'
+import { Toolbox } from './tools/Toolbox'
+import ToolStudio from './tools/ToolStudio'
 
-type Screen = 'home' | 'games' | 'leaderboard' | 'play' | 'dashboard' | 'challenges' | 'achievements' | 'shop' | 'settings' | 'friends'
+type Screen = 'home' | 'games' | 'tools' | 'leaderboard' | 'play' | 'dashboard' | 'challenges' | 'achievements' | 'shop' | 'settings' | 'friends'
 type ResultDetails = GameResult & { gameId: string; gameName: string; previousBest: number; saved: boolean; rewards?: { xp: number; coins: number; achievements: { name: string }[]; challenges: { name: string }[] } }
 const GUEST_KEY = 'pixel-pop-guest-id'
 function getGuestId() {
@@ -23,6 +26,7 @@ function getGuestId() {
 function screenFromPath(): Screen {
   const path = window.location.pathname
   if (path === '/games') return 'games'
+  if (path === '/tools' || path === '/tools/') return 'tools'
   if (path === '/leaderboard') return 'leaderboard'
   if (path === '/profile') return 'dashboard'
   if (path === '/challenges') return 'challenges'
@@ -38,9 +42,9 @@ function App() {
   const [guestId, setGuestId] = useState(getGuestId)
   const [screen, setScreen] = useState<Screen>(screenFromPath)
   const [games, setGames] = useState<Game[]>([])
-  const [bonusTools, setBonusTools] = useState<Game[]>([])
   const [scores, setScores] = useState<Score[]>([])
   const [activeGame, setActiveGame] = useState<Game | null>(null)
+  const [activeTool, setActiveTool] = useState<ArcadeTool | null>(null)
   const [profile, setProfile] = useState<PlayerProfile | null>(null)
   const [achievements, setAchievements] = useState<Achievement[]>([])
   const [challenges, setChallenges] = useState<Record<'daily' | 'weekly', Challenge> | null>(null)
@@ -79,9 +83,9 @@ function App() {
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
-      const [gameResult,bonusResult,scoreResult,achievementResult,shopResult] = await Promise.allSettled([getGames(),getBonusTools(),getScores(leaderboardGame,leaderboardSeason),getAchievements(),getShop()])
+      const [gameResult,scoreResult,achievementResult,shopResult] = await Promise.allSettled([getGames(),getScores(leaderboardGame,leaderboardSeason),getAchievements(),getShop()])
       const gameData=gameResult.status==='fulfilled'?gameResult.value:LOCAL_GAMES
-      setGames(gameData);setBonusTools(bonusResult.status==='fulfilled'?bonusResult.value:LOCAL_BONUS_TOOLS);setScores(scoreResult.status==='fulfilled'?scoreResult.value:[]);setAchievements(achievementResult.status==='fulfilled'?achievementResult.value:[]);setShopItems(shopResult.status==='fulfilled'?shopResult.value:[])
+      setGames(gameData);setScores(scoreResult.status==='fulfilled'?scoreResult.value:[]);setAchievements(achievementResult.status==='fulfilled'?achievementResult.value:[]);setShopItems(shopResult.status==='fulfilled'?shopResult.value:[])
       setApiError(gameResult.status==='rejected'?'The server is offline. The local game catalog is available for casual play; scores and rewards need a connection.':'')
       void refreshProfile()
     } catch (error) { setApiError(error instanceof Error ? error.message : 'Could not load the arcade catalog.') }
@@ -119,26 +123,34 @@ function App() {
     const pop = () => {
       const match = window.location.pathname.match(/^\/games\/([^/]+)$/)
       const tool = window.location.pathname.match(/^\/tools\/([^/]+)$/)
-      const target = (match && games.find(game => game.id === match[1])) || (tool && bonusTools.find(game => game.id === tool[1]))
+      const target = match && games.find(game => game.id === match[1])
+      const selectedTool = tool && TOOLS.find(entry => entry.id === tool[1])
       if (target) void play(target, false)
-      else { sessionGenerationRef.current++; stopGameMusic(); setScreen(screenFromPath()); setActiveGame(null); sessionRef.current = null }
+      else if (selectedTool) openTool(selectedTool, false)
+      else { sessionGenerationRef.current++; stopGameMusic(); setScreen(screenFromPath()); setActiveGame(null); setActiveTool(null); sessionRef.current = null }
     }
     window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop)
-  }, [games,bonusTools])
+  }, [games])
   useEffect(() => {
     if (routeRestored.current || loading || !games.length) return
     routeRestored.current = true
     const match = window.location.pathname.match(/^\/games\/([^/]+)$/); const tool = window.location.pathname.match(/^\/tools\/([^/]+)$/)
-    const target = (match && games.find(game=>game.id===match[1])) || (tool && bonusTools.find(game=>game.id===tool[1]))
+    const target = match && games.find(game=>game.id===match[1])
+    const selectedTool = tool && TOOLS.find(entry=>entry.id===tool[1])
     if (target) void play(target, false)
-  }, [games, bonusTools, loading])
+    else if (selectedTool) openTool(selectedTool, false)
+  }, [games, loading])
 
   const navigate = (next: Screen, game?: Game | null) => {
-    const path = next === 'home' ? '/' : next === 'games' ? '/games' : next === 'dashboard' ? '/profile' : next === 'play' && game ? game.id==='password-generator'?`/tools/${game.id}`:`/games/${game.id}` : `/${next}`
+    const path = next === 'home' ? '/' : next === 'games' ? '/games' : next === 'tools' ? '/tools' : next === 'dashboard' ? '/profile' : next === 'play' && game ? `/games/${game.id}` : `/${next}`
     sessionGenerationRef.current++
     if (next !== 'play') stopGameMusic()
     if (window.location.pathname !== path) window.history.pushState({}, '', path)
-    setScreen(next); setActiveGame(next === 'play' ? game || null : null); sessionRef.current = null; setNotice(''); setResultDetails(null)
+    setScreen(next); setActiveGame(next === 'play' ? game || null : null); setActiveTool(null); sessionRef.current = null; setNotice(''); setResultDetails(null)
+  }
+  const openTool = (tool: ArcadeTool, pushRoute = true) => {
+    sessionGenerationRef.current++; sessionRef.current = null; setActiveGame(null); setActiveTool(tool); setScreen('play'); setNotice(''); setResultDetails(null); stopGameMusic()
+    if (pushRoute && window.location.pathname !== `/tools/${tool.id}`) window.history.pushState({}, '', `/tools/${tool.id}`)
   }
   const saveScore = useCallback(async (result: GameResult) => {
     if (!activeGame || savingRef.current) return
@@ -174,12 +186,8 @@ function App() {
   const play = async (game: Game, pushRoute = true) => {
     const sessionGeneration = ++sessionGenerationRef.current
     setResultDetails(null)
+    setActiveTool(null)
     const player = name.trim() || 'Player'
-    if(game.id==='password-generator') {
-      sessionRef.current=null;setActiveGame(game);setScreen('play');setNotice('');if(soundSettings.effectsEnabled)playGameTune(game.id);startGameMusic(game.id)
-      if(pushRoute&&window.location.pathname!==`/tools/${game.id}`)window.history.pushState({},'','/tools/'+game.id)
-      return true
-    }
     setNotice('Starting your play session…')
     try {
       const session = await startSession({ player_name: player, game_id: game.id, guest_id: guestId })
@@ -224,7 +232,8 @@ function App() {
       <button className="brand" onClick={() => navigate('home')} aria-label="Pixel Pop Arcade home"><span className="brand-mark"><Gamepad2 size={22}/></span><span>pixel<span className="brand-accent">pop</span><small>ARCADE UNIVERSE</small></span></button>
       <nav className="main-nav v2-nav" aria-label="Main navigation">
         <button className={screen==='home'?'nav-link active':'nav-link'} onClick={()=>navigate('home')}>Home</button>
-        <button className={screen==='games'||screen==='play'?'nav-link active':'nav-link'} onClick={()=>{setSelectedWorld('all');navigate('games')}}>Explore</button>
+        <button className={screen==='games'||(screen==='play'&&!!activeGame)?'nav-link active':'nav-link'} onClick={()=>{setSelectedWorld('all');navigate('games')}}>Explore</button>
+        <button className={screen==='tools'||(screen==='play'&&!!activeTool)?'nav-link active':'nav-link'} onClick={()=>navigate('tools')}>Toolbox</button>
         <button className={screen==='friends'?'nav-link active':'nav-link'} onClick={()=>navigate('friends')}>Friends</button>
         <button className={screen==='challenges'?'nav-link active':'nav-link'} onClick={()=>navigate('challenges')}>Quests</button>
         <button className={screen==='achievements'?'nav-link active':'nav-link'} onClick={()=>navigate('achievements')}>Awards</button>
@@ -240,16 +249,18 @@ function App() {
     <main>
       {screen==='home'&&loading?<section className="home-hub"><div className="loading-state"><LoaderCircle className="spin"/> Opening your universe…</div></section>:screen==='home'&&<HomeHub name={name} games={games} profile={profile} onPlay={game=>void play(game)} onExplore={()=>{setSelectedWorld('all');navigate('games')}} onWorld={exploreWorld}/>}
       {screen==='friends'&&<SocialHub/>}
+      {screen==='tools'&&<Toolbox onOpen={tool=>openTool(tool)}/>}
       {screen==='games'&&<>
         <section className="hero v2-hero"><div className="hero-copy"><div className="eyebrow"><span className="status-dot"/> YOUR ARCADE UNIVERSE</div><h1>Ready,<br/><span>Player One?</span></h1><p>40 games across six worlds, tiny quests, and one more round waiting for you.</p><button className="primary-button" onClick={()=>document.getElementById('game-library')?.scrollIntoView({behavior:'smooth'})}>Play now <ArrowRight size={17}/></button><div className="hero-footnote"><span className="hero-level">LV {profile?.level||1}</span><span>{profile?.xp||0} XP · {profile?.coins||0} PopCoins</span></div></div><div className="hero-art v2-art" aria-hidden="true"><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-spark spark-one">✦</div><div className="art-spark spark-two">✳</div><div className="art-spark spark-three">✦</div><div className="art-card card-back"><span>2048</span><small>MERGE</small></div><div className="art-card card-front"><span>🐍</span><small>YOUR<br/>NEXT RUN</small></div><div className="art-sticker">40<br/>GAMES</div><div className="art-score">+<b>20</b><small>XP / ROUND</small></div></div><div className="hero-tag">PICK<br/>YOUR PLAY</div></section>
         <section className="progress-strip"><div className="progress-stat"><span className="stat-icon lilac"><Crown size={17}/></span><span><b>Level {profile?.level||1}</b><small>{profile?.xp_into_level||0}/{profile?.xp_to_next_level||100} XP TO NEXT</small></span></div><div className="xp-track"><span style={{width:`${profile?.xp_into_level||0}%`}}/></div><button className="progress-stat clickable" onClick={()=>navigate('dashboard')}><span className="stat-icon coral"><Trophy size={17}/></span><span><b>{profile?.achievements.length||0}/100</b><small>ACHIEVEMENTS</small></span></button><button className="progress-stat clickable" onClick={()=>navigate('challenges')}><span className="stat-icon mint"><Flame size={17}/></span><span><b>{challenges?.daily.progress||0}/3</b><small>DAILY QUEST</small></span></button><button className="coins-pill" onClick={()=>navigate('shop')}><Coins size={17}/>{profile?.coins||0}<small>POP COINS</small></button></section>
         <section className="library-section v2-library" id="game-library"><div className="section-heading"><div><div className="eyebrow muted">FIND YOUR NEXT OBSESSION</div><h2>{selectedWorld==='all'?'Choose your game':WORLDS.find(world=>world.id===selectedWorld)?.name}<span className="heading-period">.</span></h2><p className="page-subtitle">New games, old favorites, and a bonus toolbox.</p></div><div className="library-controls"><label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={`Search ${games.length} games`} aria-label="Search games"/></label><label className="filter-select"><span className="sr-only">Filter games by category</span><select value={filter} onChange={event=>setFilter(event.target.value)}>{categories.map(category=><option key={category}>{category}</option>)}</select><ChevronDown size={15}/></label></div></div>
           <div className="library-tools"><button className={`soft-button ${favoritesOnly?'selected-mode':''}`} onClick={()=>setFavoritesOnly(value=>!value)}><Heart size={15}/>{favoritesOnly?'Showing favorites':'Favorites'}</button><span>{filteredGames.length} games</span></div>
           {apiError&&<div className="error-banner"><CircleHelp size={17}/><span>Can’t connect to the game server. <small>{apiError}</small></span><button onClick={()=>void refresh()}>Retry</button></div>}
-          {loading?<div className="loading-state"><LoaderCircle className="spin"/> Loading the games…</div>:filteredGames.length?<><div className="game-grid">{filteredGames.map((game,index)=><GameCard key={game.id} game={game} index={index} favorite={!!profile?.favorite_ids.includes(game.id)} onFavorite={()=>void toggleFavorite(game.id)} onPlay={()=>void play(game)}/>)}</div><div className="bonus-tools"><div><span className="eyebrow muted">BONUS TOOLS</span><h3>Little helpers, outside the leaderboard.</h3><p>Password Generator runs in your browser and never sends the result to the API.</p></div>{bonusTools.map(tool=><GameCard key={tool.id} game={tool} index={games.length} favorite={false} onFavorite={()=>undefined} onPlay={()=>void play(tool)}/>)}</div></>:<div className="empty-state"><h3>No games found.</h3><p>Try another search or clear a filter.</p><button className="soft-button" onClick={()=>{setSearch('');setFilter('All games');setFavoritesOnly(false);setSelectedWorld('all')}}>Clear filters</button></div>}
+          {loading?<div className="loading-state"><LoaderCircle className="spin"/> Loading the games…</div>:filteredGames.length?<><div className="game-grid">{filteredGames.map((game,index)=><GameCard key={game.id} game={game} index={index} favorite={!!profile?.favorite_ids.includes(game.id)} onFavorite={()=>void toggleFavorite(game.id)} onPlay={()=>void play(game)}/>)}</div><div className="toolbox-callout"><div><span className="eyebrow muted">BONUS TOOLS · OUTSIDE THE LEADERBOARD</span><h3>Little helpers, big possibilities.</h3><p>Nine browser-based tools for making, deciding, focusing, and exploring.</p></div><button className="primary-button" onClick={()=>navigate('tools')}>Open the toolbox <ArrowRight size={16}/></button></div></>:<div className="empty-state"><h3>No games found.</h3><p>Try another search or clear a filter.</p><button className="soft-button" onClick={()=>{setSearch('');setFilter('All games');setFavoritesOnly(false);setSelectedWorld('all')}}>Clear filters</button></div>}
         </section>
       </>}
       {screen==='leaderboard'&&<section className="content-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> Back to games</button></div><div className="page-title-row"><div><div className="eyebrow muted">SKILL, GAME BY GAME</div><h1 className="page-title">High scores<span className="heading-period">.</span></h1><p className="page-subtitle">Rankings stay within one game so different scoring systems are never compared.</p></div><div className="trophy-illustration"><Trophy size={38}/><span>TOP<br/>PLAYERS</span></div></div><div className="leaderboard-controls"><label className="filter-select leaderboard-filter"><span>Game</span><select value={leaderboardGame} onChange={e=>setLeaderboardGame(e.target.value)}>{games.map(game=><option key={game.id} value={game.id}>{game.name}</option>)}</select><ChevronDown size={15}/></label><label className="filter-select leaderboard-filter"><span>Season</span><select value={leaderboardSeason} onChange={e=>setLeaderboardSeason(e.target.value as typeof leaderboardSeason)}><option value="current">This month</option><option value="all-time">All time</option></select><ChevronDown size={15}/></label></div><div className="leaderboard-card"><div className="table-head"><span>RANK / PLAYER</span><span>GAME</span><span>SCORE</span></div>{scores.length?scores.map((entry,index)=><div className="leader-row" key={`${entry.game_id}-${entry.created_at}-${index}`}><div className="player-cell"><span className={`rank rank-${index+1}`}>{index===0?<Crown size={15}/>:String(index+1).padStart(2,'0')}</span><span className={`leader-avatar hue-${index%5}`}>{entry.player_name.slice(0,1).toUpperCase()}</span><b>{entry.player_name}</b></div><span className="game-label">{games.find(game=>game.id===entry.game_id)?.name||entry.game_id}</span><strong className="score-label">{entry.score.toLocaleString()}<small> PTS</small></strong></div>):<div className="empty-state"><div className="empty-icon"><Trophy/></div><h3>It’s a clean slate.</h3><p>Play {games.find(game=>game.id===leaderboardGame)?.name||'a game'} and set a score.</p><button className="primary-button" onClick={()=>navigate('games')}>Pick a game <ArrowRight size={16}/></button></div>}</div></section>}
+      {screen==='play'&&activeTool&&<ToolStudio toolId={activeTool.id} onBack={()=>navigate('tools')}/>}
       {screen==='play'&&activeGame&&<section className="content-page play-page"><div className="back-row"><button className="text-button" onClick={()=>navigate('games')}><ArrowLeft size={16}/> All games</button><span className={`category-tag ${activeGame.color}`}>{activeGame.category}</span></div><div className="play-title"><div><div className="eyebrow muted">ARCADE / {activeGame.category.toUpperCase()}</div><h1 className="page-title">{activeGame.name}<span className="heading-period">.</span></h1><p className="page-subtitle">{activeGame.description}</p></div><div className="play-meta"><span><UserRound size={14}/>{activeGame.players}</span><span><Clock3 size={14}/>{activeGame.duration}</span></div></div><GameRoom game={activeGame} onFinish={saveScore} onRestart={()=>play(activeGame,false)}/>{notice&&<div className={`result-banner outcome-${lastOutcome}`} role="status"><span><Sparkles size={17}/>{notice}</span>{saving&&<LoaderCircle size={16} className="spin"/>}</div>}<div className="play-tip"><CircleHelp size={15}/><span>Guest progress is saved to this browser profile. XP and PopCoins are earned by the arcade server.</span></div></section>}
       {screen==='dashboard'&&<Dashboard profile={profile} games={games} achievements={achievements} onBrowse={()=>navigate('games')} onAchievements={()=>navigate('achievements')}/>}
       {screen==='challenges'&&<Challenges challenges={challenges} profile={profile} onBrowse={()=>navigate('games')}/>}
