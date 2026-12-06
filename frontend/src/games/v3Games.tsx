@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
 import type { GameResult } from './newGames'
 
@@ -22,13 +22,16 @@ export function BubbleShooter({ onFinish }: Props) {
 
 export function FruitSlice({ onFinish }: Props) {
   const [fruit, setFruit] = useState<string[]>([]); const [sliced, setSliced] = useState(0); const [missed, setMissed] = useState(0); const [playing, setPlaying] = useState(false)
-  useEffect(() => { if (!playing) return; const id = window.setInterval(() => { const item = ['🍉', '🍊', '🍓', '🍍', '🥝'][Math.floor(Math.random() * 5)]; setFruit(current => { const next = [...current, item]; if (next.length > 6) { setMissed(m => { const n = m + 1; if (n >= 3) { setPlaying(false); finish(onFinish, sliced * 40, `${sliced} fruit sliced.`, 'loss') }; return n }) }; return next.slice(-7) }) }, 700); return () => window.clearInterval(id) }, [playing, onFinish, sliced])
-  return <Panel title="Fruit Slice" hint={`Slice fruit before three escape · sliced ${sliced} · missed ${missed}/3`}><div className="v3-fruit-row">{fruit.map((v, i) => <button key={`${i}-${v}`} onClick={() => { setFruit(current => current.filter((_, n) => n !== i)); const score = sliced + 1; setSliced(score); if (score >= 15) { setPlaying(false); finish(onFinish, score * 40, 'Fruit master!') } }}>{v}</button>)}</div><button className="primary-button" onClick={() => { setFruit([]); setSliced(0); setMissed(0); setPlaying(true) }}>{playing ? 'Restart round' : 'Start slicing'}</button></Panel>
+  const fruitRef = useRef<string[]>([]); const slicedRef = useRef(0); const missedRef = useRef(0); const finishedRef = useRef(false)
+  useEffect(() => { if (!playing) return; const id = window.setInterval(() => { const item = ['🍉', '🍊', '🍓', '🍍', '🥝'][Math.floor(Math.random() * 5)]; if (fruitRef.current.length >= 6) { const misses = missedRef.current + 1; missedRef.current = misses; setMissed(misses); fruitRef.current = [...fruitRef.current.slice(1), item]; setFruit(fruitRef.current); if (misses >= 3 && !finishedRef.current) { finishedRef.current = true; setPlaying(false); finish(onFinish, slicedRef.current * 40, `${slicedRef.current} fruit sliced.`, 'loss') }; return }; fruitRef.current = [...fruitRef.current, item]; setFruit(fruitRef.current) }, 950); return () => window.clearInterval(id) }, [playing, onFinish])
+  const start = () => { fruitRef.current = []; slicedRef.current = 0; missedRef.current = 0; finishedRef.current = false; setFruit([]); setSliced(0); setMissed(0); setPlaying(true) }
+  const slice = (index: number) => { fruitRef.current = fruitRef.current.filter((_, n) => n !== index); setFruit(fruitRef.current); const score = slicedRef.current + 1; slicedRef.current = score; setSliced(score); if (score >= 15 && !finishedRef.current) { finishedRef.current = true; setPlaying(false); finish(onFinish, score * 40, 'Fruit master!') } }
+  return <Panel title="Fruit Slice" hint={`Slice before three fruits escape · sliced ${sliced} · missed ${missed}/3`}><div className="v3-fruit-row">{fruit.map((v, i) => <button key={`${i}-${v}`} disabled={!playing} onClick={() => slice(i)} aria-label={`Slice ${v}`}>{v}</button>)}</div><button className="primary-button" onClick={start}>{playing ? 'Restart round' : 'Start slicing'}</button></Panel>
 }
 
 export function BeatRush({ onFinish }: Props) {
   const [step, setStep] = useState(0); const [points, setPoints] = useState(0); const [running, setRunning] = useState(false); const [message, setMessage] = useState('Start the beat, then tap the glowing lane.')
-  useEffect(() => { if (!running) return; const id = window.setInterval(() => setStep(v => (v + 1) % 4), 560); return () => window.clearInterval(id) }, [running])
+  useEffect(() => { if (!running) return; const id = window.setInterval(() => setStep(v => (v + 1) % 4), 1200); return () => window.clearInterval(id) }, [running])
   const tap = (lane: number) => { if (!running) return; if (lane === step) { const n = points + 1; setPoints(n); setMessage('Perfect hit!'); if (n >= 12) { setRunning(false); finish(onFinish, 900 + n * 8, 'Beat Rush cleared!') } } else setMessage('Miss. Follow the glowing lane.') }
   return <Panel title="Beat Rush" hint={`${points}/12 beats · tap the lane that glows`}><div className="v3-beat-lanes">{['✦', '♫', '♥', '⚡'].map((icon, i) => <button key={icon} className={`${button} ${step === i && running ? 'v3-beat-active' : ''}`} onClick={() => tap(i)}>{icon}<small>Lane {i + 1}</small></button>)}</div><p>{message}</p><button className="primary-button" onClick={() => { setPoints(0); setStep(0); setRunning(true) }}>{running ? 'Restart beat' : 'Start beat'}</button></Panel>
 }
@@ -92,10 +95,10 @@ export function Ludo({ onFinish }: Props) {
 }
 
 export function Solitaire({ onFinish }: Props) {
-  const cards = useMemo(() => { const deck = Array.from({ length: 52 }, (_, i) => ({ rank: i % 13 + 1, suit: ['♠', '♥', '♦', '♣'][Math.floor(i / 13)] })); return deck.sort(() => Math.random() - .5) }, [])
-  const [draw, setDraw] = useState(0); const [stacks, setStacks] = useState<number[]>([]); const [foundation, setFoundation] = useState(0)
-  const play = (index: number) => { if (stacks.includes(index)) return; const next = [...stacks, index]; setStacks(next); const card = cards[index]; if (card.rank === foundation + 1) { const total = foundation + 1; setFoundation(total); if (total === 13) finish(onFinish, 1200, 'A full suit reached the foundation!') } }
-  return <Panel title="Solitaire" hint="Draw cards and build ascending foundations · collect a complete suit to finish."><div className="v3-solitaire"><button className={button} onClick={() => setDraw((draw + 1) % cards.length)}>Draw: {cards[draw].rank} {cards[draw].suit}</button><span>Foundation: {foundation}/13</span></div><div className="v3-card-grid">{cards.slice(0, 20).map((card, i) => <button key={i} disabled={stacks.includes(i)} onClick={() => play(i)}>{stacks.includes(i) ? '✓' : `${card.rank} ${card.suit}`}</button>)}</div></Panel>
+  const cards = useMemo(() => Array.from({ length: 52 }, (_, i) => ({ rank: i % 13 + 1, suit: ['♠', '♥', '♦', '♣'][Math.floor(i / 13)] })), [])
+  const [stacks, setStacks] = useState<number[]>([]); const [foundation, setFoundation] = useState(0); const [foundationSuit, setFoundationSuit] = useState<string | null>(null)
+  const play = (index: number) => { if (stacks.includes(index)) return; const card = cards[index]; if (card.rank !== foundation + 1 || (foundationSuit && card.suit !== foundationSuit)) return; setStacks(current => [...current, index]); setFoundationSuit(card.suit); const total = foundation + 1; setFoundation(total); if (total === 13) finish(onFinish, 1200, 'A full suit reached the foundation!') }
+  return <Panel title="Solitaire" hint="Build a full suit in order, from ace through king."><div className="v3-solitaire"><span>Foundation: {foundation}/13</span><span>{foundationSuit ? `Suit: ${foundationSuit}` : 'Choose any ace to begin'}</span></div><div className="v3-card-grid">{cards.map((card, i) => <button key={i} disabled={stacks.includes(i)} aria-label={`Card ${card.rank} ${card.suit}`} onClick={() => play(i)}>{stacks.includes(i) ? '✓' : `${card.rank} ${card.suit}`}</button>)}</div></Panel>
 }
 
 export function V3Game({ gameId, onFinish }: Props & { gameId: string }) {
