@@ -312,17 +312,3 @@ export const GAMES: Game[] = [
   { "id": "nonogram", "name": "Nonogram", "category": "Logic", "description": "Use the clues to reveal a tiny pixel heart.", "icon": "brain", "color": "pink", "players": "1 player", "duration": "2–5 min" },
   { "id": "beat-rush", "name": "Beat Rush", "category": "Music", "description": "Follow the neon lanes and tap each beat in time.", "icon": "zap", "color": "blue", "players": "1 player", "duration": "1–2 min" }
 ]
-
-export const BONUS_TOOLS: Game[] = [
-  {
-    "id": "password-generator",
-    "name": "Password Generator",
-    "category": "Tools",
-    "description": "Make a strong password locally in your browser.",
-    "icon": "brain",
-    "color": "mint",
-    "players": "1 player",
-    "duration": "1 min"
-  }
-]
-

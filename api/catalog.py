@@ -62,7 +62,15 @@ GAME_SCORE_LIMITS = {
 }
 
 BONUS_TOOLS = [
-    {"id": "password-generator", "name": "Password Generator", "category": "Tools", "description": "Make a strong password locally in your browser.", "icon": "brain", "color": "mint", "players": "1 player", "duration": "1 min"},
+    {"id": "password-generator", "name": "Password Generator", "category": "Private", "description": "Create a strong password with the options you choose.", "icon": "🔐", "color": "mint"},
+    {"id": "spin-wheel", "name": "Spin the Wheel", "category": "Decide", "description": "Add your choices and let the wheel pick one.", "icon": "🎡", "color": "pink"},
+    {"id": "color-palette", "name": "Color Palette", "category": "Creative", "description": "Build a palette, lock colors, and copy or export it.", "icon": "🎨", "color": "yellow"},
+    {"id": "focus-timer", "name": "Focus Timer", "category": "Focus", "description": "Run a focus sprint, short break, or stopwatch.", "icon": "⏳", "color": "blue"},
+    {"id": "random-picker", "name": "Random Picker", "category": "Decide", "description": "Pick names or numbers, flip a coin, make teams, or shuffle a list.", "icon": "🎲", "color": "purple"},
+    {"id": "pixel-art-studio", "name": "Pixel Art Studio", "category": "Creative", "description": "Draw pixel art, undo strokes, and export a PNG.", "icon": "🖌️", "color": "coral"},
+    {"id": "smart-calculator", "name": "Smart Calculator", "category": "Everyday", "description": "Calculate, explore scientific functions, and convert lengths.", "icon": "🧮", "color": "mint"},
+    {"id": "qr-generator", "name": "QR Generator", "category": "Everyday", "description": "Turn text or a link into a downloadable QR code.", "icon": "📱", "color": "pink"},
+    {"id": "mini-music-studio", "name": "Mini Music Studio", "category": "Creative", "description": "Play notes, tap drum pads, and loop a small beat.", "icon": "🎹", "color": "yellow"},
 ]
 
 ACHIEVEMENTS = [

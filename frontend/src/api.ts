@@ -1,4 +1,5 @@
 export type Game = { id: string; name: string; category: string; description: string; icon: string; color: string; players: string; duration: string }
+export type BonusTool = { id: string; name: string; category: string; description: string; icon: string; color: string }
 export type Score = { player_name: string; game_id: string; score: number; created_at: string }
 export type PlaySession = { session_id: string; game_id: string; guest_id: string; started_at: string }
 export type GameStat = { game_id: string; plays: number; total_score: number; best_score: number; last_played: string }
@@ -22,7 +23,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 export const getGames = () => request<Game[]>('/api/games')
-export const getBonusTools = () => request<Game[]>('/api/bonus-tools')
+export const getBonusTools = () => request<BonusTool[]>('/api/bonus-tools')
 export const getScores = (gameId?: string, season: 'current'|'all-time'='all-time') => request<Score[]>(`/api/leaderboard?limit=25&season=${season}${gameId ? `&game_id=${encodeURIComponent(gameId)}` : ''}`)
 export const startSession = (session: { player_name: string; game_id: string; guest_id?: string }) => request<PlaySession>('/api/sessions', { method: 'POST', body: JSON.stringify(session) })
 export const postScore = (score: Omit<Score, 'created_at'> & { session_id: string }) => request<Score>('/api/scores', { method: 'POST', body: JSON.stringify(score) })

@@ -72,11 +72,21 @@ A quick overview of the current 40-game catalogue. Every game’s **How to play*
 | **Asteroid Dash** | Dodge the asteroid field for as long as you can. |
 | **Space Invaders** | Move your ship and clear three waves of alien invaders. |
 
-## 🧰 Bonus tool
+## 🧰 Pixel Pop Toolbox · 9 bonus tools
+
+These browser utilities are separate from game sessions. They do not award XP, coins, achievements, or leaderboard scores. Each tool has a shareable `/tools/<tool-id>` route.
 
 | Tool | Purpose |
 |---|---|
-| **Password Generator** | Generate a password locally in the browser. This utility is separate from game rounds, scores, and leaderboards. |
+| **Password Generator** | Set length and character types, view a strength estimate, and copy a cryptographically generated password. |
+| **Spin the Wheel** | Add up to 12 choices and spin the animated wheel. |
+| **Color Palette** | Generate palettes, lock swatches, copy HEX/RGB, and export the palette as JSON or CSS. |
+| **Focus Timer** | Use a focus/break timer, a custom 1–120 minute focus length, ambient tones, or a stopwatch. |
+| **Random Picker** | Pick a name or number, flip a coin, shuffle a list, or make teams. |
+| **Pixel Art Studio** | Draw on an 8×8, 16×16, or 24×24 grid, undo/redo, and export a PNG. |
+| **Smart Calculator** | Use arithmetic and scientific functions, view recent calculations, and convert length units. |
+| **QR Generator** | Generate a QR code for text or a URL, choose colors, and download PNG or SVG. |
+| **Mini Music Studio** | Play synthesized notes and create a looping sequenced beat with adjustable tempo. |
 
 ## 🎛️ Controls
 
