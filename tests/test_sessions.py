@@ -1,4 +1,5 @@
 import sqlite3
+import urllib.error
 
 import pytest
 from fastapi.testclient import TestClient
@@ -127,6 +128,12 @@ def test_score_requires_a_matching_play_session_and_is_one_time(client):
     profile = client.get(f"/api/profiles/{opened['guest_id']}").json()
     assert profile["total_plays"] == 1
     assert profile["xp"] == saved.json()["progression"]["xp"]
+    with arcade.connect() as db:
+        rewards = db.execute(
+            "SELECT COUNT(*) AS value FROM coin_transactions WHERE guest_id = ? AND reason = 'game-complete'",
+            (opened["guest_id"],),
+        ).fetchone()["value"]
+    assert rewards == 1
 
 
 def test_write_requests_reject_unknown_fields(client):
@@ -147,6 +154,46 @@ def test_session_creation_is_rate_limited_per_guest(client, monkeypatch):
     limited = client.post("/api/sessions", json=body)
     assert limited.status_code == 429
     assert int(limited.headers["retry-after"]) > 0
+
+
+def test_network_limit_blocks_guest_id_rotation_on_vercel(client, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setitem(arcade.RATE_LIMIT_POLICIES, "network-write", (1, 60))
+    headers = {"x-vercel-forwarded-for": "198.51.100.24"}
+    first = client.post("/api/sessions", headers=headers, json={
+        "game_id": "snake", "player_name": "Guest One", "guest_id": "11719aa1-500a-4bd5-94ee-b35af275f4a1",
+    })
+    second = client.post("/api/sessions", headers=headers, json={
+        "game_id": "snake", "player_name": "Guest Two", "guest_id": "d5641a21-7584-4322-a463-d3950a86ec92",
+    })
+    assert first.status_code == 201
+    assert second.status_code == 429
+
+
+def test_forwarded_ip_is_ignored_outside_vercel(client, monkeypatch):
+    monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.setitem(arcade.RATE_LIMIT_POLICIES, "network-write", (1, 60))
+    first = client.post("/api/sessions", headers={"x-vercel-forwarded-for": "198.51.100.1"}, json={
+        "game_id": "snake", "player_name": "Guest One", "guest_id": "2c65025d-4674-4c62-82c0-bc328322d014",
+    })
+    second = client.post("/api/sessions", headers={"x-vercel-forwarded-for": "198.51.100.2"}, json={
+        "game_id": "snake", "player_name": "Guest Two", "guest_id": "6daf7123-95a6-471a-b166-b34d7778438b",
+    })
+    assert first.status_code == 201
+    assert second.status_code == 429
+
+
+def test_expired_supabase_token_is_rejected(client, monkeypatch):
+    monkeypatch.setattr(arcade, "SUPABASE_URL", "https://supabase.example")
+    monkeypatch.setattr(arcade, "SUPABASE_ANON_KEY", "public-test-key")
+
+    def reject_token(*args, **kwargs):
+        raise urllib.error.HTTPError("https://supabase.example/auth/v1/user", 401, "expired", {}, None)
+
+    monkeypatch.setattr(arcade.urllib.request, "urlopen", reject_token)
+    response = client.get("/api/account/me", headers={"Authorization": "Bearer expired-token"})
+    assert response.status_code == 401
+    assert "invalid or expired" in response.json()["detail"]
 
 
 def test_linked_guest_profile_rejects_missing_or_wrong_account(client, monkeypatch):

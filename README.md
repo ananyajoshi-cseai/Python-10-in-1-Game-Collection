@@ -15,7 +15,7 @@
     <a href="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade/actions/workflows/ci.yml"><img alt="Arcade CI" src="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade/actions/workflows/ci.yml/badge.svg" /></a>
     <a href="https://github.com/ananyajoshi-cseai/Pixel-Pop-Arcade/releases"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/ananyajoshi-cseai/Pixel-Pop-Arcade?display_name=tag&style=flat-square&logo=github&color=7c3aed" /></a>
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/ananyajoshi-cseai/Pixel-Pop-Arcade?style=flat-square&color=32b67a" /></a>
-    <img alt="V3.1 toolbox update" src="https://img.shields.io/badge/version-3.1%20toolbox%20update-f472b6?style=flat-square&logo=semver" />
+    <img alt="V3.2 beta" src="https://img.shields.io/badge/version-3.2.0--beta.1-f472b6?style=flat-square&logo=semver" />
   </p>
   <p>
     <img alt="40 games" src="https://img.shields.io/badge/🎲%20Games-40-ec4899?style=for-the-badge" />
@@ -55,7 +55,7 @@
 
 Pixel Pop Arcade is a colorful browser arcade with **40 mini-games**, a guest-friendly progression system, and optional Supabase accounts for cross-device play and online rooms. It keeps the original Python command-line games in `games/` while adding a React frontend and a FastAPI backend.
 
-The latest feature milestone is **V3.1 · Toolbox Update**. This branch prepares **V3.2 · Stability & Security**; it remains unreleased until the pull request is merged and a stable release is published.
+The latest merged milestone is **V3.2 · Stability & Security**. The frontend is marked **3.2.0-beta.1** while account, multiplayer, security, and product QA continue. It is not a stable release.
 
 ## 📌 Project at a glance
 
@@ -323,7 +323,7 @@ Pixel-Pop-Arcade/
 │   └── tools/                     # Nine-tool catalogue, cards, and browser-local tool studio
 ├── games/                         # Original Python CLI mini-games
 ├── supabase/migrations/           # Supabase schema, RLS, realtime publication
-├── tests/test_sessions.py         # API session and score tests
+├── tests/                         # API and Supabase-policy contract tests
 ├── main.py                        # Original Python CLI entry point
 ├── vercel.json                    # Frontend/API services and routing
 ├── CHANGELOG.md
@@ -361,7 +361,7 @@ The API is mounted at `/api`. The full interactive OpenAPI page is available at 
 - FastAPI verifies Supabase access tokens for account, social, and room endpoints.
 - Supabase Row Level Security restricts room reads and realtime room events to room participants; the API is the trusted writer.
 - Password recovery uses Supabase email links and updates the password through the authenticated Supabase client. Configure the production redirect URL in Supabase Auth.
-- Write throttles use stable signed-in account or guest-profile identifiers and shared SQLite/PostgreSQL storage. They limit repeated writes per principal; they are not IP-based abuse or DDoS protection.
+- Write throttles use signed-in account or guest-profile identifiers plus a shared, HMAC-keyed network counter. On Vercel, the network counter uses Vercel's `x-vercel-forwarded-for` client IP header; outside Vercel it uses the direct ASGI peer address. These limits reduce repeated writes and guest-ID rotation, but do not replace edge-level abuse controls or DDoS protection.
 - Score submissions are linked to server-created, one-use sessions and checked against game-specific score limits and expiry. Solo game inputs are not replay-validated by the backend.
 - Guest play is available without Supabase. Guest progress remains tied to that browser until linked to an account.
 
@@ -428,7 +428,7 @@ The current public deployment is linked above. A repository rename does not chan
 
 ## 🧪 Tests & quality
 
-The repository includes pytest API checks, Vitest game-logic tests, a frontend TypeScript/Vite production build, and the GitHub Actions workflow at `.github/workflows/ci.yml`.
+The repository includes pytest API checks, static Supabase-policy contract checks, Vitest game-logic tests, a frontend TypeScript/Vite production build, and the GitHub Actions workflow at `.github/workflows/ci.yml`.
 
 ```bash
 # API tests (activate the API virtual environment first)
@@ -442,7 +442,7 @@ npm test
 npm run build
 ```
 
-CI runs these API checks, frontend tests, and the production build for pull requests and pushes to `main`. This README update does not claim a new test run.
+CI runs these API checks, frontend tests, and the production build for pull requests and pushes to `main`. The static RLS checks inspect the migration source; they do not replace testing policies against a configured Supabase project. See [`docs/QA_STATUS.md`](docs/QA_STATUS.md) for hosted checks still pending.
 
 ## 📈 Project evolution
 
@@ -453,16 +453,17 @@ CI runs these API checks, frontend tests, and the production build for pull requ
 | **V2 · Progression** | Expanded catalogue, guest sessions, scores, rewards, quests, audio, and visual effects |
 | **V3 · Arcade worlds** | 40 games, six worlds, Supabase accounts/social features, and three private multiplayer games |
 | **V3.1 · Toolbox Update** | Nine browser-local utilities alongside the 40-game arcade, with shareable `/tools/` routes |
-| **V3.2 · Stability & Security (in progress)** | Account recovery, strict API payloads, write throttling, and targeted regression coverage |
+| **V3.2 · Stability & Security (beta)** | Account recovery, strict API payloads, shared per-account/profile/network throttles, and regression coverage; hosted QA remains in progress |
 
-The frontend package version still reflects its earlier `3.0.0-beta.1` metadata; the repository’s latest GitHub release badge reflects the latest published release. Neither indicates that V3.2 has shipped.
+The frontend package metadata is `3.2.0-beta.1`. The GitHub release badge reflects the latest published tag; the beta version does not mean a stable V3.2 release has shipped.
 
 ## 🗺️ Roadmap
 
-- **V3.2:** account and API stability/security work (this pull request).
+- **V3.2:** complete security, account-sync, score-integrity, and multiplayer verification before a stable tag.
 - **V3.3:** measured performance review, stronger monitoring, and broader automated coverage.
-- **V3.4:** installable PWA polish, mobile UX, accessibility review, and genuine product screenshots.
-- **V4 (planned):** grow the game catalogue and explore tournaments, seasonal events, richer customization, and global matchmaking.
+- **V3.4 · Pocket Arcade:** installable PWA, selected offline play, mobile polish, and user testing.
+- **V3.5 · Stable Edition:** final QA report, real screenshots and gameplay clips, synchronized docs, and a tagged stable release.
+- **V4 (later):** tournaments, seasonal events, richer customization, and global matchmaking after the arcade stabilizes.
 
 Roadmap items are goals, not shipped features. No release dates are promised here.
 

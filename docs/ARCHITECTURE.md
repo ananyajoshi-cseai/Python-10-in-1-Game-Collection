@@ -82,14 +82,14 @@ Online private rooms currently support Chess, Tic-Tac-Toe, and Connect Four. Oth
 - The API is the trusted writer for room state. The browser reads authorized participant state through Supabase Realtime.
 - Supabase row-level security limits room reads and realtime events to the room’s two assigned player IDs.
 - Game scores are tied to one-use server-created sessions, score caps, and session expiry. The server does not validate every client-side move for solo games.
-- Sensitive account and room actions use account-keyed write throttles; guest progression writes use guest-profile-keyed throttles. The counters are stored in the shared arcade database, but are not a substitute for edge/IP abuse protection.
+- Sensitive account and room actions use account-keyed write throttles; guest progression writes use guest-profile-keyed throttles. A second shared counter uses an HMAC of the network address (Vercel's trusted client-IP header on Vercel, the direct ASGI peer elsewhere) to make guest-ID rotation less effective. These are coarse abuse controls, not edge WAF or DDoS protection.
 - Guest play remains available without Supabase; signed-in identity and online social features do not.
 
 ## Data stores
 
 | Store | Main records | Responsibility |
 |---|---|---|
-| Arcade SQLite/PostgreSQL | `scores`, `game_sessions`, `guest_profiles`, `account_profiles`, `player_game_stats`, `player_achievements`, `player_favorites`, `player_inventory`, `coin_transactions`, `challenge_completions`, `api_rate_limits` | Guest profiles, score history, rewards, account-to-guest links, and shared write-throttle counters |
+| Arcade SQLite/PostgreSQL | `scores`, `game_sessions`, `guest_profiles`, `account_profiles`, `player_game_stats`, `player_achievements`, `player_favorites`, `player_inventory`, `coin_transactions`, `challenge_completions`, `api_rate_limits` | Guest profiles, score history, rewards, account-to-guest links, and shared account/profile/network throttle counters |
 | Supabase Auth/Postgres | `auth.users`, `arcade_profiles`, `arcade_friend_requests`, `multiplayer_rooms` | Sign-in, handles and visibility, friend requests, and private room state |
 
 The Supabase table definitions and RLS policies live in [`../supabase/migrations/202612050001_v3_private_rooms.sql`](../supabase/migrations/202612050001_v3_private_rooms.sql). Arcade tables and compatibility updates are initialized by [`../api/main.py`](../api/main.py).
