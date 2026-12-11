@@ -110,7 +110,8 @@ def test_daily_progression_rewards_stop_after_ten_runs(client):
 
 
 def test_score_requires_a_matching_play_session_and_is_one_time(client):
-    session_id = begin(client)
+    opened = client.post("/api/sessions", json={"game_id": "tic-tac-toe", "player_name": "Pixel Player"}).json()
+    session_id = opened["session_id"]
     payload = {
         "session_id": session_id,
         "player_name": "Pixel Player",
@@ -123,6 +124,54 @@ def test_score_requires_a_matching_play_session_and_is_one_time(client):
     assert saved.json()["score"] == 1_000
     assert client.get("/api/leaderboard?game_id=tic-tac-toe").json()[0]["player_name"] == "Pixel Player"
     assert client.post("/api/scores", json=payload).status_code == 409
+    profile = client.get(f"/api/profiles/{opened['guest_id']}").json()
+    assert profile["total_plays"] == 1
+    assert profile["xp"] == saved.json()["progression"]["xp"]
+
+
+def test_write_requests_reject_unknown_fields(client):
+    response = client.post("/api/sessions", json={
+        "game_id": "snake",
+        "player_name": "Pixel Player",
+        "unexpected": "must not be silently accepted",
+    })
+    assert response.status_code == 422
+
+
+def test_session_creation_is_rate_limited_per_guest(client, monkeypatch):
+    guest_id = "b9ae2fa0-c897-4cb4-b168-9021083b1662"
+    monkeypatch.setitem(arcade.RATE_LIMIT_POLICIES, "session", (1, 60))
+    body = {"game_id": "snake", "player_name": "Pixel Player", "guest_id": guest_id}
+
+    assert client.post("/api/sessions", json=body).status_code == 201
+    limited = client.post("/api/sessions", json=body)
+    assert limited.status_code == 429
+    assert int(limited.headers["retry-after"]) > 0
+
+
+def test_linked_guest_profile_rejects_missing_or_wrong_account(client, monkeypatch):
+    guest_id = "614ac365-97c1-42a4-a50f-2655fc598f3a"
+    opened = client.post("/api/sessions", json={
+        "game_id": "snake", "player_name": "Linked Player", "guest_id": guest_id,
+    })
+    assert opened.status_code == 201
+
+    def fake_supabase_user(authorization):
+        if authorization == "Bearer owner": return "owner-account"
+        if authorization == "Bearer other": return "other-account"
+        raise arcade.HTTPException(status_code=401, detail="Sign in")
+
+    monkeypatch.setattr(arcade, "_supabase_user", fake_supabase_user)
+    with arcade.connect() as db:
+        db.execute(
+            "INSERT INTO account_profiles(account_id, guest_id, created_at) VALUES (?, ?, ?)",
+            ("owner-account", guest_id, "2026-12-11T00:00:00+00:00"),
+        )
+
+    path = f"/api/profiles/{guest_id}"
+    assert client.get(path).status_code == 401
+    assert client.get(path, headers={"Authorization": "Bearer other"}).status_code == 403
+    assert client.get(path, headers={"Authorization": "Bearer owner"}).status_code == 200
 
 
 def test_session_rejects_name_game_and_score_mismatches(client):
