@@ -4,6 +4,9 @@ from __future__ import annotations
 import os
 import sqlite3
 import json
+import hashlib
+import hmac
+import ipaddress
 import urllib.error
 import urllib.request
 from contextlib import asynccontextmanager
@@ -13,7 +16,7 @@ from typing import Annotated, Literal
 import re
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -235,7 +238,9 @@ RATE_LIMIT_POLICIES: dict[str, tuple[int, int]] = {
     "room-create": (10, 60),
     "room-join": (20, 60),
     "room-move": (60, 60),
+    "network-write": (600, 60),
 }
+RATE_LIMIT_HASH_SECRET = os.getenv("RATE_LIMIT_HASH_SECRET") or SUPABASE_SERVICE_ROLE_KEY or DATABASE_URL or "local-only-rate-limit-key"
 
 
 def _rate_limit(bucket: str, principal: str) -> None:
@@ -261,12 +266,35 @@ def _rate_limit(bucket: str, principal: str) -> None:
         raise HTTPException(status_code=429, detail="Too many requests. Please try again shortly.", headers={"Retry-After": str(retry_after)})
 
 
-def _rate_account(bucket: str, account_id: str) -> None:
+def _rate_network(request: Request) -> None:
+    """Add a coarse network limit; trust Vercel's overwritten client-IP header only on Vercel."""
+    if os.getenv("VERCEL"):
+        address = request.headers.get("x-vercel-forwarded-for")
+        if not address:
+            return
+    else:
+        address = request.client.host if request.client else None
+    if not address:
+        return
+    address = address.split(",", 1)[0].strip()
+    try:
+        normalized = ipaddress.ip_address(address).compressed
+    except ValueError:
+        if os.getenv("VERCEL"):
+            return
+        normalized = address.lower()
+    digest = hmac.new(RATE_LIMIT_HASH_SECRET.encode(), normalized.encode(), hashlib.sha256).hexdigest()
+    _rate_limit("network-write", f"network:{digest}")
+
+
+def _rate_account(bucket: str, account_id: str, request: Request) -> None:
     _rate_limit(bucket, f"account:{account_id}")
+    _rate_network(request)
 
 
-def _rate_guest(bucket: str, guest_id: str) -> None:
+def _rate_guest(bucket: str, guest_id: str, request: Request) -> None:
     _rate_limit(bucket, f"guest:{guest_id}")
+    _rate_network(request)
 
 
 def _supabase_user(authorization: str | None) -> str:
@@ -341,9 +369,9 @@ def account_profile(authorization: Annotated[str | None, Header()] = None) -> di
 
 
 @app.post("/api/account/link", status_code=201)
-def link_account(payload: AccountLinkRequest, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def link_account(payload: AccountLinkRequest, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     account_id = _supabase_user(authorization)
-    _rate_account("account-link", account_id)
+    _rate_account("account-link", account_id, request)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     placeholder = "%s" if DATABASE_URL else "?"
     with connect() as db:
@@ -361,9 +389,9 @@ def link_account(payload: AccountLinkRequest, authorization: Annotated[str | Non
 
 
 @app.delete("/api/account/me", status_code=204)
-def delete_account(authorization: Annotated[str | None, Header()] = None) -> None:
+def delete_account(request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
     account_id = _supabase_user(authorization)
-    _rate_account("account-delete", account_id)
+    _rate_account("account-delete", account_id, request)
     if not SUPABASE_SERVICE_ROLE_KEY:
         raise HTTPException(status_code=503, detail="Account deletion needs the server-side Supabase service key")
     request = urllib.request.Request(f"{SUPABASE_URL}/auth/v1/admin/users/{account_id}", method="DELETE",
@@ -393,9 +421,9 @@ def social_profile(authorization: Annotated[str | None, Header()] = None) -> dic
 
 
 @app.put("/api/social/profile")
-def save_social_profile(payload: SocialProfileUpdate, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def save_social_profile(payload: SocialProfileUpdate, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     user_id = _supabase_user(authorization)
-    _rate_account("social-write", user_id)
+    _rate_account("social-write", user_id, request)
     username = payload.username.lower()
     try:
         rows = _supabase_rest("POST", "arcade_profiles?on_conflict=user_id", {"user_id": user_id, "username": username,
@@ -429,9 +457,9 @@ def list_friends(authorization: Annotated[str | None, Header()] = None) -> dict[
 
 
 @app.post("/api/social/friend-requests", status_code=201)
-def request_friend(payload: FriendRequestCreate, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def request_friend(payload: FriendRequestCreate, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     user_id = _supabase_user(authorization)
-    _rate_account("social-write", user_id)
+    _rate_account("social-write", user_id, request)
     username = payload.username.lower()
     profiles = _supabase_rest("GET", f"arcade_profiles?username=eq.{username}&select=user_id,username,is_private")
     if not profiles or profiles[0]["user_id"] == user_id:
@@ -450,9 +478,9 @@ def request_friend(payload: FriendRequestCreate, authorization: Annotated[str | 
 
 
 @app.post("/api/social/friend-requests/{request_id}/accept")
-def accept_friend(request_id: UUID, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def accept_friend(request_id: UUID, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     user_id = _supabase_user(authorization)
-    _rate_account("social-write", user_id)
+    _rate_account("social-write", user_id, request)
     rows = _supabase_rest("PATCH", f"arcade_friend_requests?id=eq.{request_id}&recipient_uid=eq.{user_id}&status=eq.pending", {"status": "accepted", "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     if not rows:
         raise HTTPException(status_code=404, detail="Pending friend request not found")
@@ -460,9 +488,9 @@ def accept_friend(request_id: UUID, authorization: Annotated[str | None, Header(
 
 
 @app.delete("/api/social/friends/{friend_id}", status_code=204)
-def remove_friend(friend_id: UUID, authorization: Annotated[str | None, Header()] = None) -> None:
+def remove_friend(friend_id: UUID, request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
     user_id = _supabase_user(authorization)
-    _rate_account("social-write", user_id)
+    _rate_account("social-write", user_id, request)
     _supabase_rest("DELETE", f"arcade_friend_requests?status=eq.accepted&or=(and(sender_uid.eq.{user_id},recipient_uid.eq.{friend_id}),and(sender_uid.eq.{friend_id},recipient_uid.eq.{user_id}))")
 
 
@@ -488,9 +516,9 @@ def view_player(username: str, authorization: Annotated[str | None, Header()] = 
 
 
 @app.post("/api/rooms", status_code=201)
-def create_room(payload: RoomCreate, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def create_room(payload: RoomCreate, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     user_id = _supabase_user(authorization)
-    _rate_account("room-create", user_id)
+    _rate_account("room-create", user_id, request)
     room_id = str(uuid4())
     initial_state: dict[str, object] = {"board": [None] * 9} if payload.game_id == "tic-tac-toe" else {"board": [[None] * 7 for _ in range(6)]} if payload.game_id == "connect-four" else {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"}
     rows = _supabase_rest("POST", "multiplayer_rooms", {"id": room_id, "game_id": payload.game_id, "host_uid": user_id,
@@ -499,9 +527,9 @@ def create_room(payload: RoomCreate, authorization: Annotated[str | None, Header
 
 
 @app.post("/api/rooms/{room_id}/join")
-def join_room(room_id: UUID, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def join_room(room_id: UUID, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     user_id = _supabase_user(authorization)
-    _rate_account("room-join", user_id)
+    _rate_account("room-join", user_id, request)
     rows = _supabase_rest("GET", f"multiplayer_rooms?id=eq.{room_id}&select=*")
     if not rows:
         raise HTTPException(status_code=404, detail="Room not found")
@@ -523,9 +551,9 @@ def get_room(room_id: UUID, authorization: Annotated[str | None, Header()] = Non
 
 
 @app.post("/api/rooms/{room_id}/moves")
-def submit_room_move(room_id: UUID, payload: RoomMove, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def submit_room_move(room_id: UUID, payload: RoomMove, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     user_id = _supabase_user(authorization)
-    _rate_account("room-move", user_id)
+    _rate_account("room-move", user_id, request)
     room = _room_for_player(room_id, user_id)
     if room.get("status") != "active":
         raise HTTPException(status_code=409, detail="This room is not in an active match")
@@ -612,7 +640,7 @@ def list_bonus_tools() -> list[dict[str, str]]:
 
 
 @app.post("/api/sessions", status_code=201)
-def start_session(payload: SessionCreate, authorization: Annotated[str | None, Header()] = None) -> dict[str, str]:
+def start_session(payload: SessionCreate, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, str]:
     if payload.game_id not in GAME_IDS:
         raise HTTPException(status_code=404, detail="Game not found")
     name = " ".join(payload.player_name.split())
@@ -623,9 +651,11 @@ def start_session(payload: SessionCreate, authorization: Annotated[str | None, H
     if payload.guest_id:
         with connect() as db:
             _authorize_guest(db, guest_id, authorization)
-        _rate_guest("session", guest_id)
+        _rate_guest("session", guest_id, request)
     elif authorization:
-        _rate_account("session", _supabase_user(authorization))
+        _rate_account("session", _supabase_user(authorization), request)
+    else:
+        _rate_network(request)
     started_at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
     with connect() as db:
         _authorize_guest(db, guest_id, authorization)
@@ -822,13 +852,13 @@ def get_profile(guest_id: UUID, authorization: Annotated[str | None, Header()] =
 
 
 @app.patch("/api/profiles/{guest_id}")
-def update_profile(guest_id: UUID, payload: ProfileUpdate, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def update_profile(guest_id: UUID, payload: ProfileUpdate, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     name = " ".join(payload.player_name.split())
     if not name:
         raise HTTPException(status_code=422, detail="Player name cannot be blank")
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
-    _rate_guest("profile-write", str(guest_id))
+    _rate_guest("profile-write", str(guest_id), request)
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
         placeholder = "%s" if DATABASE_URL else "?"
@@ -869,12 +899,12 @@ def profile_challenges(guest_id: UUID, authorization: Annotated[str | None, Head
 
 
 @app.post("/api/profiles/{guest_id}/favorites/{game_id}")
-def add_favorite(guest_id: UUID, game_id: str, authorization: Annotated[str | None, Header()] = None) -> dict[str, bool]:
+def add_favorite(guest_id: UUID, game_id: str, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, bool]:
     if game_id not in GAME_IDS:
         raise HTTPException(status_code=404, detail="Game not found")
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
-    _rate_guest("profile-write", str(guest_id))
+    _rate_guest("profile-write", str(guest_id), request)
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
         placeholder = "%s" if DATABASE_URL else "?"
@@ -888,10 +918,10 @@ def add_favorite(guest_id: UUID, game_id: str, authorization: Annotated[str | No
 
 
 @app.delete("/api/profiles/{guest_id}/favorites/{game_id}")
-def remove_favorite(guest_id: UUID, game_id: str, authorization: Annotated[str | None, Header()] = None) -> dict[str, bool]:
+def remove_favorite(guest_id: UUID, game_id: str, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, bool]:
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
-    _rate_guest("profile-write", str(guest_id))
+    _rate_guest("profile-write", str(guest_id), request)
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
         placeholder = "%s" if DATABASE_URL else "?"
@@ -905,7 +935,7 @@ def shop() -> list[dict[str, object]]:
 
 
 @app.post("/api/shop/{cosmetic_id}/purchase")
-def purchase_cosmetic(cosmetic_id: str, payload: GuestRequest, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def purchase_cosmetic(cosmetic_id: str, payload: GuestRequest, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     item = next((item for item in COSMETICS if item["id"] == cosmetic_id), None)
     if not item:
         raise HTTPException(status_code=404, detail="Cosmetic not found")
@@ -913,7 +943,7 @@ def purchase_cosmetic(cosmetic_id: str, payload: GuestRequest, authorization: An
     guest_id = str(payload.guest_id)
     with connect() as db:
         _authorize_guest(db, guest_id, authorization)
-    _rate_guest("profile-write", guest_id)
+    _rate_guest("profile-write", guest_id, request)
     placeholder = "%s" if DATABASE_URL else "?"
     with connect() as db:
         _authorize_guest(db, guest_id, authorization)
@@ -937,12 +967,12 @@ def purchase_cosmetic(cosmetic_id: str, payload: GuestRequest, authorization: An
 
 
 @app.patch("/api/profiles/{guest_id}/cosmetics/{cosmetic_id}")
-def equip_cosmetic(guest_id: UUID, cosmetic_id: str, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def equip_cosmetic(guest_id: UUID, cosmetic_id: str, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     if not any(item["id"] == cosmetic_id for item in COSMETICS):
         raise HTTPException(status_code=404, detail="Cosmetic not found")
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
-    _rate_guest("profile-write", str(guest_id))
+    _rate_guest("profile-write", str(guest_id), request)
     placeholder = "%s" if DATABASE_URL else "?"
     with connect() as db:
         _authorize_guest(db, str(guest_id), authorization)
@@ -981,7 +1011,7 @@ def leaderboard(game_id: str | None = None, limit: Annotated[int, Query(ge=1, le
 
 
 @app.post("/api/scores", status_code=201)
-def submit_score(payload: ScoreCreate, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def submit_score(payload: ScoreCreate, request: Request, authorization: Annotated[str | None, Header()] = None) -> dict[str, object]:
     if payload.game_id not in GAME_IDS:
         raise HTTPException(status_code=404, detail="Game not found")
     name = " ".join(payload.player_name.split())
@@ -1001,7 +1031,7 @@ def submit_score(payload: ScoreCreate, authorization: Annotated[str | None, Head
             raise HTTPException(status_code=409, detail="Play session has already been submitted")
         if session["guest_id"]:
             _authorize_guest(db, session["guest_id"], authorization)
-            _rate_guest("score", session["guest_id"])
+            _rate_guest("score", session["guest_id"], request)
         if session["game_id"] != payload.game_id or session["player_name"] != name:
             raise HTTPException(status_code=409, detail="Score does not match its play session")
         if payload.score > GAME_SCORE_LIMITS[payload.game_id]:
