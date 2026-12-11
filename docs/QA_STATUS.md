@@ -1,6 +1,6 @@
 # V3.2 QA status
 
-V3.2 is a beta, not a stable release. This page separates automated checks run from hosted checks that still need dedicated test accounts and a configured Supabase project.
+V3.2 is a beta, not a stable release. This page separates automated checks run from hosted checks. Hosted QA is being performed against a dedicated Supabase test project; production accounts and data are not used.
 
 ## Automated checks in the repository
 
@@ -21,7 +21,28 @@ V3.2 is a beta, not a stable release. This page separates automated checks run f
 - Verify hosted RLS behavior for unrelated users, room participants, and Realtime messages.
 - Replay or server-verify solo scoring for deterministic games before treating leaderboard scores as proof of game completion.
 
-These checks need temporary test accounts in the configured Supabase project. Do not use production player accounts as test fixtures.
+### Hosted QA run — 2026-12-11
+
+Environment: dedicated `pixel-pop-arcade-qa` Supabase project. No credentials are recorded here.
+
+| Check | Result | Evidence / blocker |
+|---|---|---|
+| Backend automated suite | **Passed** | 17 tests passed locally. |
+| Frontend automated suite | **Passed** | 7 tests passed locally. |
+| Frontend production build | **Passed** | TypeScript and Vite production build completed. |
+| Create QA Supabase project | **Passed** | Separate project is healthy and isolated from the production project. |
+| Apply private-room migration | **Passed after fix** | Initial run failed at `ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY` with `ERROR: 42501: must be owner of table messages`. The migration now relies on Supabase's existing RLS on its managed table; rerun completed successfully in the isolated QA project. |
+| Confirm database schema and policies | **Passed (read-only check)** | `public.multiplayer_rooms`, `public.arcade_profiles`, and `public.arcade_friend_requests` exist; `realtime.messages` RLS is enabled; the room table has one policy and the scoped Realtime policy is present. |
+| Sign-up/sign-in/sign-out/password recovery/update | **Blocked** | QA frontend/backend are not configured to this test project and no dedicated test accounts are available in this session. |
+| Guest progress migration and cross-browser sync | **Blocked** | Requires configured QA app and dedicated accounts. |
+| Room RLS and client mutation denial | **Blocked** | Table and policy are installed, but checks as participant, unrelated user, and client writer were not run; static and schema-presence checks are not runtime authorization evidence. |
+| Realtime authorization | **Blocked** | Managed `realtime.messages` has RLS enabled and the app policy is installed, but authorized and unauthorized subscriptions were not exercised. |
+| Chess, Tic-Tac-Toe, Connect Four two-account matches | **Blocked** | Requires room schema, QA app configuration, and two dedicated accounts. |
+| Disconnect/rejoin/reconnect/rematch | **Blocked** | Requires working hosted rooms and two test accounts. |
+
+The first QA run exposed a migration defect: the project SQL role cannot alter Supabase's managed `realtime.messages` table, even though RLS is already enabled there. The migration now relies on Supabase's existing RLS setting and creates the app's scoped policy. The corrected migration and resulting schema/policy presence were verified in the isolated QA project. Presence checks do not prove policy behavior; the remaining checks still need to be exercised with a configured QA app and dedicated accounts.
+
+Do not use production player accounts as test fixtures. Do not put project credentials or recovery tokens in this report.
 
 ## Later release work
 

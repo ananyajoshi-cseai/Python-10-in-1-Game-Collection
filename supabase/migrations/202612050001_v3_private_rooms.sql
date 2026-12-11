@@ -58,7 +58,9 @@ do $$ begin
 end $$;
 
 -- A room topic is private and readable only to its two assigned players.
-alter table realtime.messages enable row level security;
+-- Supabase manages RLS on realtime.messages and does not grant project roles
+-- ownership of that system table. Keep the policy below, but do not ALTER the
+-- managed table; attempting to enable RLS here makes the whole migration fail.
 create policy "room players can receive private room events"
   on realtime.messages for select to authenticated
   using (
