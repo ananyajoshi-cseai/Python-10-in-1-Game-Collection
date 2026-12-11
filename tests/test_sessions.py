@@ -21,6 +21,21 @@ def begin(client, *, game_id="tic-tac-toe", player_name="Pixel Player"):
     return response.json()["session_id"]
 
 
+def test_new_supabase_secret_key_is_not_sent_as_bearer(monkeypatch):
+    monkeypatch.setattr(arcade, "SUPABASE_SECRET_KEY", "sb_secret_test")
+    headers = arcade._supabase_admin_headers()
+    assert headers == {"apikey": "sb_secret_test"}
+
+
+def test_legacy_supabase_service_key_keeps_compatibility(monkeypatch):
+    monkeypatch.setattr(arcade, "SUPABASE_SECRET_KEY", "legacy-service-jwt")
+    headers = arcade._supabase_admin_headers()
+    assert headers == {
+        "apikey": "legacy-service-jwt",
+        "Authorization": "Bearer legacy-service-jwt",
+    }
+
+
 def test_catalog_has_forty_playable_games(client):
     response = client.get("/api/games")
     assert response.status_code == 200
@@ -185,7 +200,7 @@ def test_forwarded_ip_is_ignored_outside_vercel(client, monkeypatch):
 
 def test_expired_supabase_token_is_rejected(client, monkeypatch):
     monkeypatch.setattr(arcade, "SUPABASE_URL", "https://supabase.example")
-    monkeypatch.setattr(arcade, "SUPABASE_ANON_KEY", "public-test-key")
+    monkeypatch.setattr(arcade, "SUPABASE_PUBLISHABLE_KEY", "public-test-key")
 
     def reject_token(*args, **kwargs):
         raise urllib.error.HTTPError("https://supabase.example/auth/v1/user", 401, "expired", {}, None)

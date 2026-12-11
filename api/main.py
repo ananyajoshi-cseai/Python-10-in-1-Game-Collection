@@ -30,8 +30,8 @@ except ModuleNotFoundError:
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
-SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY", "")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql://" + DATABASE_URL.removeprefix("postgres://")
 DATABASE_PATH = Path(os.getenv(
@@ -240,7 +240,7 @@ RATE_LIMIT_POLICIES: dict[str, tuple[int, int]] = {
     "room-move": (60, 60),
     "network-write": (600, 60),
 }
-RATE_LIMIT_HASH_SECRET = os.getenv("RATE_LIMIT_HASH_SECRET") or SUPABASE_SERVICE_ROLE_KEY or DATABASE_URL or "local-only-rate-limit-key"
+RATE_LIMIT_HASH_SECRET = os.getenv("RATE_LIMIT_HASH_SECRET") or SUPABASE_SECRET_KEY or DATABASE_URL or "local-only-rate-limit-key"
 
 
 def _rate_limit(bucket: str, principal: str) -> None:
@@ -298,13 +298,13 @@ def _rate_guest(bucket: str, guest_id: str, request: Request) -> None:
 
 
 def _supabase_user(authorization: str | None) -> str:
-    if not SUPABASE_URL or not SUPABASE_ANON_KEY:
+    if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
         raise HTTPException(status_code=503, detail="Account sync is not configured on this server")
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Sign in to link your arcade profile")
     request = urllib.request.Request(
         f"{SUPABASE_URL}/auth/v1/user",
-        headers={"apikey": SUPABASE_ANON_KEY, "Authorization": authorization},
+        headers={"apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": authorization},
     )
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
@@ -317,6 +317,16 @@ def _supabase_user(authorization: str | None) -> str:
     return user_id
 
 
+def _supabase_admin_headers() -> dict[str, str]:
+    """Build server-side Supabase credentials for secret or legacy JWT keys."""
+    headers = {"apikey": SUPABASE_SECRET_KEY}
+    # New sb_secret keys are API keys, not JWTs. Legacy service-role JWTs
+    # still need the Authorization header during migration.
+    if not SUPABASE_SECRET_KEY.startswith("sb_secret_"):
+        headers["Authorization"] = f"Bearer {SUPABASE_SECRET_KEY}"
+    return headers
+
+
 def _authorize_guest(db, guest_id: str, authorization: str | None) -> None:
     placeholder = "%s" if DATABASE_URL else "?"
     owner = db.execute(f"SELECT account_id FROM account_profiles WHERE guest_id = {placeholder}", (guest_id,)).fetchone()
@@ -325,13 +335,13 @@ def _authorize_guest(db, guest_id: str, authorization: str | None) -> None:
 
 
 def _supabase_rest(method: str, resource: str, payload: dict[str, object] | None = None, *, prefer: str = "return=representation") -> list[dict[str, object]]:
-    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
-        raise HTTPException(status_code=503, detail="Private rooms need the server-side Supabase service key")
+    if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="Private rooms need the server-side Supabase secret key")
     body = json.dumps(payload).encode() if payload is not None else None
+    headers = {**_supabase_admin_headers(), "Content-Type": "application/json", "Prefer": prefer}
     request = urllib.request.Request(
         f"{SUPABASE_URL}/rest/v1/{resource}", data=body, method=method,
-        headers={"apikey": SUPABASE_SERVICE_ROLE_KEY, "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}",
-                 "Content-Type": "application/json", "Prefer": prefer},
+        headers=headers,
     )
     try:
         with urllib.request.urlopen(request, timeout=8) as response:
@@ -392,10 +402,10 @@ def link_account(payload: AccountLinkRequest, request: Request, authorization: A
 def delete_account(request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
     account_id = _supabase_user(authorization)
     _rate_account("account-delete", account_id, request)
-    if not SUPABASE_SERVICE_ROLE_KEY:
-        raise HTTPException(status_code=503, detail="Account deletion needs the server-side Supabase service key")
+    if not SUPABASE_SECRET_KEY:
+        raise HTTPException(status_code=503, detail="Account deletion needs the server-side Supabase secret key")
     request = urllib.request.Request(f"{SUPABASE_URL}/auth/v1/admin/users/{account_id}", method="DELETE",
-        headers={"apikey": SUPABASE_SERVICE_ROLE_KEY, "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}"})
+        headers=_supabase_admin_headers())
     try:
         with urllib.request.urlopen(request, timeout=8):
             pass

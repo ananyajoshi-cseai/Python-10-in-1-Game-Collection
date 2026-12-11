@@ -356,8 +356,8 @@ The API is mounted at `/api`. The full interactive OpenAPI page is available at 
 
 ## 🔐 Security & accounts
 
-- Supabase’s **anon/publishable key** is used in the browser; it is not a service credential.
-- `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never use a `VITE_` prefix or be committed.
+- Supabase’s **publishable key** is used in the browser; it is not a service credential.
+- `SUPABASE_SECRET_KEY` is server-only and must never use a `VITE_` prefix or be committed. New `sb_secret_` keys are sent only in the `apikey` header, not as a Bearer token.
 - FastAPI verifies Supabase access tokens for account, social, and room endpoints.
 - Supabase Row Level Security restricts room reads and realtime room events to room participants; the API is the trusted writer.
 - Password recovery uses Supabase email links and updates the password through the authenticated Supabase client. Configure the production redirect URL in Supabase Auth.
@@ -406,11 +406,11 @@ Create a Supabase project, enable email/password auth, set the environment varia
 |---|---|---|
 | `VITE_API_URL` | Frontend | Optional API origin; normally same-origin in production |
 | `VITE_SUPABASE_URL` | Frontend | Public project URL |
-| `VITE_SUPABASE_ANON_KEY` | Frontend | Public anon/publishable key |
+| `VITE_SUPABASE_ANON_KEY` | Frontend | Public publishable key (legacy anon key also works while enabled) |
 | `DATABASE_URL` or `POSTGRES_URL` | API | PostgreSQL connection string; without it local development uses SQLite |
 | `SUPABASE_URL` | API | Supabase project URL |
-| `SUPABASE_ANON_KEY` | API | Used for token verification/provider requests |
-| `SUPABASE_SERVICE_ROLE_KEY` | API only | Private server key for trusted room/account operations |
+| `SUPABASE_PUBLISHABLE_KEY` | API | Public key used with user access tokens for auth verification |
+| `SUPABASE_SECRET_KEY` | API only | Private `sb_secret_` key for trusted room/account operations |
 | `CORS_ORIGINS` | API | Comma-separated frontend origins allowed in local development |
 | `DATABASE_PATH` | API | Optional SQLite file path; defaults beside `api/main.py` |
 
