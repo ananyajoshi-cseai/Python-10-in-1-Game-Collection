@@ -55,7 +55,7 @@
 
 Pixel Pop Arcade is a colorful browser arcade with **40 mini-games**, a guest-friendly progression system, and optional Supabase accounts for cross-device play and online rooms. It keeps the original Python command-line games in `games/` while adding a React frontend and a FastAPI backend.
 
-The current app is **V3 beta**. The arcade is playable as a guest; accounts, friends, and private online rooms need the Supabase configuration described below.
+The latest feature milestone is **V3.1 · Toolbox Update**. This branch prepares **V3.2 · Stability & Security**; it remains unreleased until the pull request is merged and a stable release is published.
 
 ## 📌 Project at a glance
 
@@ -63,7 +63,7 @@ The current app is **V3 beta**. The arcade is playable as a guest; accounts, fri
 |:---:|:---:|:---:|:---:|
 | **40** scored games | **9** browser utilities | **6** themed collections | **49** interactive activities |
 
-**Pinned highlights:** guest play · game-specific music and shared outcome cues · adaptive recommendations · 28-day activity history · server-validated scores · mobile-friendly controls.
+**Pinned highlights:** guest play · game-specific music and shared outcome cues · adaptive recommendations · 28-day activity history · session-bound score checks · mobile-friendly controls.
 
 ## 🚀 Live demo
 
@@ -87,6 +87,7 @@ The repository currently contains the Pixel Pop Arcade logo but no saved product
 - ✨ Win confetti, animated arcade ambience, glow-up controls, themes, and reduced-motion support.
 - 👥 Optional account linking, player handles, friend requests, private profiles, challenges, rematches, and online rooms.
 - 🔒 Session-bound score submissions, per-game score caps, server-awarded progression, and room-move validation.
+- 🛡️ Account recovery, strict request schemas, and shared-database per-account/per-guest throttles for write routes.
 - 🧰 **Pixel Pop Toolbox**: nine browser-based mini-utilities, separate from accounts, XP, scores, and leaderboards.
 
 ## 🌍 Six worlds
@@ -359,6 +360,8 @@ The API is mounted at `/api`. The full interactive OpenAPI page is available at 
 - `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never use a `VITE_` prefix or be committed.
 - FastAPI verifies Supabase access tokens for account, social, and room endpoints.
 - Supabase Row Level Security restricts room reads and realtime room events to room participants; the API is the trusted writer.
+- Password recovery uses Supabase email links and updates the password through the authenticated Supabase client. Configure the production redirect URL in Supabase Auth.
+- Write throttles use stable signed-in account or guest-profile identifiers and shared SQLite/PostgreSQL storage. They limit repeated writes per principal; they are not IP-based abuse or DDoS protection.
 - Score submissions are linked to server-created, one-use sessions and checked against game-specific score limits and expiry. Solo game inputs are not replay-validated by the backend.
 - Guest play is available without Supabase. Guest progress remains tied to that browser until linked to an account.
 
@@ -450,13 +453,16 @@ CI runs these API checks, frontend tests, and the production build for pull requ
 | **V2 · Progression** | Expanded catalogue, guest sessions, scores, rewards, quests, audio, and visual effects |
 | **V3 · Arcade worlds** | 40 games, six worlds, Supabase accounts/social features, and three private multiplayer games |
 | **V3.1 · Toolbox Update** | Nine browser-local utilities alongside the 40-game arcade, with shareable `/tools/` routes |
+| **V3.2 · Stability & Security (in progress)** | Account recovery, strict API payloads, write throttling, and targeted regression coverage |
 
-V3 is marked beta in the frontend package metadata (`3.0.0-beta.1`). The repository’s latest GitHub release badge reflects the latest published release; it should not be mistaken for a V3 stable release.
+The frontend package version still reflects its earlier `3.0.0-beta.1` metadata; the repository’s latest GitHub release badge reflects the latest published release. Neither indicates that V3.2 has shipped.
 
 ## 🗺️ Roadmap
 
-- **V3.1:** stabilization, accessibility/performance review, mobile controls/audio polish, and clearer gameplay documentation.
-- **V4 (planned):** grow the game catalogue and explore tournaments, seasonal events, richer customization, and installable-app support.
+- **V3.2:** account and API stability/security work (this pull request).
+- **V3.3:** measured performance review, stronger monitoring, and broader automated coverage.
+- **V3.4:** installable PWA polish, mobile UX, accessibility review, and genuine product screenshots.
+- **V4 (planned):** grow the game catalogue and explore tournaments, seasonal events, richer customization, and global matchmaking.
 
 Roadmap items are goals, not shipped features. No release dates are promised here.
 
